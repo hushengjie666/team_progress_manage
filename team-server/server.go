@@ -22,7 +22,7 @@ func runHTTPServer(ctx context.Context, cfg config) error {
 
 	log.Printf("TimeManage backend service listening on http://%s", cfg.addr)
 	log.Printf("Storage: MySQL")
-	server := &http.Server{Addr: cfg.addr, Handler: withCORS(mux), ReadHeaderTimeout: 10 * time.Second}
+	server := &http.Server{Addr: cfg.addr, Handler: withCORS(mux, cfg.AllowedOrigins...), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20}
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

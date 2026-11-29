@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -29,6 +28,8 @@ type realtimeConnection struct {
 	socket     *websocket.Conn
 	send       chan realtimeEvent
 	overflowed atomic.Bool
+	done       chan struct{}
+	stop       sync.Once
 }
 
 type realtimeHub struct {
@@ -88,7 +89,6 @@ func (a *app) handleRealtimeTicket(w http.ResponseWriter, r *http.Request, auth 
 var realtimeUpgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 4096,
-	CheckOrigin:     func(_ *http.Request) bool { return true },
 }
 
 func (a *app) handleRealtimeEvents(w http.ResponseWriter, r *http.Request) {
@@ -96,16 +96,22 @@ func (a *app) handleRealtimeEvents(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	upgrader := realtimeUpgrader
+	upgrader.CheckOrigin = func(r *http.Request) bool { return originAllowed(r, a.cfg.AllowedOrigins) }
+	if !upgrader.CheckOrigin(r) {
+		writeError(w, http.StatusForbidden, "origin is not allowed")
+		return
+	}
 	auth, ok := a.realtime.consumeTicket(r.URL.Query().Get("ticket"))
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "invalid or expired realtime ticket")
 		return
 	}
-	socket, err := realtimeUpgrader.Upgrade(w, r, nil)
+	socket, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		return
 	}
-	connection := &realtimeConnection{auth: auth, socket: socket, send: make(chan realtimeEvent, 64)}
+	connection := &realtimeConnection{auth: auth, socket: socket, done: make(chan struct{}), send: make(chan realtimeEvent, 64)}
 	a.realtime.add(connection)
 	go a.realtime.writeLoop(connection)
 	a.realtime.readLoop(connection)
@@ -121,7 +127,7 @@ func (h *realtimeHub) remove(connection *realtimeConnection) {
 	h.mu.Lock()
 	delete(h.connections, connection)
 	h.mu.Unlock()
-	_ = connection.socket.Close()
+	connection.stop.Do(func() { close(connection.done); _ = connection.socket.Close() })
 }
 
 func (h *realtimeHub) readLoop(connection *realtimeConnection) {
@@ -143,6 +149,8 @@ func (h *realtimeHub) writeLoop(connection *realtimeConnection) {
 	defer ticker.Stop()
 	for {
 		select {
+		case <-connection.done:
+			return
 		case event, ok := <-connection.send:
 			if !ok {
 				return
@@ -191,16 +199,32 @@ func (h *realtimeHub) broadcast(source authContext, payload mutationDeltaRespons
 		connections = append(connections, connection)
 	}
 	h.mu.RUnlock()
+	if len(connections) == 0 {
+		return
+	}
+	visibility := newBroadcastVisibility(h.app.db, payload)
+	byAccount := map[string]*mutationDeltaResponse{}
 	for _, connection := range connections {
-		filtered := h.filterDelta(source, connection.auth, payload)
+		accountID := connection.auth.AccountID
+		filtered := byAccount[accountID]
+		if filtered == nil {
+			result := visibility.filterDelta(source.AccountID, accountID, payload)
+			filtered = &result
+			byAccount[accountID] = filtered
+		}
 		if len(filtered.Rows) == 0 && len(filtered.Deleted) == 0 && len(filtered.Settings) == 0 {
 			continue
 		}
-		hubEnqueueRealtime(connection, realtimeEvent{Type: "business_delta", Payload: &filtered})
+		hubEnqueueRealtime(connection, realtimeEvent{Type: "business_delta", Payload: filtered})
 	}
 }
 
 func hubEnqueueRealtime(connection *realtimeConnection, event realtimeEvent) {
+	select {
+	case <-connection.done:
+		return
+	default:
+	}
 	if connection.overflowed.Load() {
 		return
 	}
@@ -218,74 +242,6 @@ func hubEnqueueRealtime(connection *realtimeConnection, event realtimeEvent) {
 			}
 		}
 	}
-}
-
-func (h *realtimeHub) filterDelta(source authContext, auth authContext, payload mutationDeltaResponse) mutationDeltaResponse {
-	result := payload
-	result.Rows = nil
-	result.Deleted = nil
-	if source.AccountID != auth.AccountID {
-		result.Settings = map[string]any{}
-	}
-	if auth.AccountID == "" {
-		result.Settings = map[string]any{}
-		return result
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	for _, row := range payload.Rows {
-		if h.app.businessRowVisibleToAccount(ctx, auth.AccountID, row) {
-			result.Rows = append(result.Rows, row)
-		}
-	}
-	for _, item := range payload.Deleted {
-		if h.app.businessRowVisibleToAccount(ctx, auth.AccountID, item.preimage) {
-			result.Deleted = append(result.Deleted, item)
-		}
-	}
-	return result
-}
-
-func (a *app) businessRowVisibleToAccount(ctx context.Context, accountID string, row businessRow) bool {
-	if strings.TrimSpace(row.WorkspaceID) == "" {
-		return row.AccountID == accountID
-	}
-	if _, visible, err := mysqlWorkspaceVisibleToAccount(ctx, a.db, accountID, row.WorkspaceID); err == nil && visible {
-		return true
-	}
-	projectIDs, err := teamProjectIDsForAccount(ctx, a.db, row.WorkspaceID, accountID)
-	if err != nil {
-		return false
-	}
-	allowedProjects := map[string]bool{}
-	for _, id := range projectIDs {
-		allowedProjects[id] = true
-	}
-	if row.Entity == "reward_state" {
-		return row.AccountID == accountID
-	}
-	if row.Entity == "project" {
-		return allowedProjects[row.ID]
-	}
-	if projectID := businessProjectID(row); projectID != "" {
-		return allowedProjects[projectID]
-	}
-	if row.Entity == "daily_plan" {
-		if row.AccountID == accountID {
-			return true
-		}
-		for _, taskID := range businessReferencedTaskIDs(row) {
-			if task, found, _ := businessExistingRow(ctx, a.db, row.WorkspaceID, "task", taskID); found && allowedProjects[businessProjectID(task)] {
-				return true
-			}
-		}
-		return false
-	}
-	if taskID := businessTaskID(row); taskID != "" {
-		task, found, _ := businessExistingRow(ctx, a.db, row.WorkspaceID, "task", taskID)
-		return found && allowedProjects[businessProjectID(task)]
-	}
-	return row.AccountID == accountID
 }
 
 func encodeRealtimeEvent(event realtimeEvent) []byte {

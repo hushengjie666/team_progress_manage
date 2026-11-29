@@ -28,7 +28,7 @@ func runDatabaseCommand(ctx context.Context, invocation cliInvocation) error {
 		return nil
 	}
 
-	db, err := openMySQLDB(invocation.config.mysqlDSN)
+	db, err := openConfiguredMySQLDB(invocation.config)
 	if err != nil {
 		return err
 	}
@@ -100,7 +100,7 @@ func runDatabaseCommand(ctx context.Context, invocation cliInvocation) error {
 }
 
 func verifyRestoredDatabase(ctx context.Context, cfg config, manifest databaseBackupManifest) error {
-	db, err := openMySQLDB(cfg.mysqlDSN)
+	db, err := openConfiguredMySQLDB(cfg)
 	if err != nil {
 		return err
 	}

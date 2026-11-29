@@ -1,6 +1,13 @@
 {
   "addr": "0.0.0.0:8787",
   "mysql_dsn": "timemanage:change-me@tcp(127.0.0.1:3306)/timemanage_team?parseTime=true&charset=utf8mb4",
+  "mysql_max_open_conns": 25,
+  "mysql_max_idle_conns": 10,
+  "mysql_conn_max_idle_seconds": 300,
+  "login_window_seconds": 60,
+  "login_ip_limit": 120,
+  "login_account_limit": 30,
+  "allowed_origins": [],
   "username": "admin",
   "password": "hu626699",
   "secret": "change-me-token-secret",

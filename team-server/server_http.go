@@ -17,13 +17,33 @@ func (a *app) requireMySQL(w http.ResponseWriter) bool {
 	return false
 }
 
-func withCORS(next http.Handler) http.Handler {
+func originAllowed(r *http.Request, allowed []string) bool {
+	origins := r.Header.Values("Origin")
+	if len(allowed) == 0 || len(origins) == 0 {
+		return true
+	}
+	if len(origins) != 1 {
+		return false
+	}
+	for _, origin := range allowed {
+		if origins[0] == origin {
+			return true
+		}
+	}
+	return false
+}
+
+func withCORS(next http.Handler, allowed ...string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Vary", "Origin")
+		if !originAllowed(r, allowed) {
+			writeError(w, http.StatusForbidden, "origin is not allowed")
+			return
+		}
 		origin := r.Header.Get("Origin")
 		if origin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Add("Vary", "Origin")
-		} else {
+		} else if len(allowed) == 0 {
 			w.Header().Set("Access-Control-Allow-Origin", "*")
 		}
 		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key, X-Requested-With, X-TimeManage-Client-Release, X-TimeManage-API-Protocol, X-TimeManage-Mutation-ID")
@@ -39,6 +59,16 @@ func withCORS(next http.Handler) http.Handler {
 }
 
 func (a *app) handleHealth(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("probe") == "1" {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		if a.db == nil || a.db.PingContext(ctx) != nil {
+			writeError(w, http.StatusServiceUnavailable, "database unavailable")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "database_status": "ready"})
+		return
+	}
 	payload := map[string]any{
 		"status":                  "ok",
 		"service":                 "timemanage-team",
@@ -68,7 +98,7 @@ func (a *app) handleHealth(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, payload)
 }
 
-func (a *app) healthStorageSummary(parent context.Context) map[string]any {
+func (a *app) loadStorageSummary(parent context.Context) map[string]any {
 	if a.db == nil {
 		return nil
 	}
