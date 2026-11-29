@@ -28,7 +28,8 @@ export function placePet(point: Position, width: number, height: number, vw: num
 }
 
 export function houseSize(vw: number, vh: number) {
-  return { width: Math.min(580, vw - 20), maxHeight: Math.min(720, Math.floor(vh * 0.82)) };
+  if (vw <= 720) return { width: vw - 20, maxHeight: Math.min(720, Math.floor(vh * 0.82)) };
+  return { width: Math.min(810, vw - 24), maxHeight: Math.min(548, Math.floor(vh * 0.84)) };
 }
 
 // Find the tallest available vertical gap at the pet's side or along a control's edge.

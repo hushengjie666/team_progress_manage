@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { clampMiniTimerPosition } from "../components/focus/miniTimerPosition";
+import { todayKey } from "../seed";
 import { houseSize, placeDock, placePet, type Obstacle } from "./placement";
 import { condition, type Position } from "./model";
 import { PetHouse, type PetHouseProps } from "./PetHouse";
@@ -8,7 +9,7 @@ import { DragGhost, dropHint, useItemDrag, type Item } from "./useItemDrag";
 import { foods, outfits } from "./catalog";
 import { PetActionRing } from "./PetActionRing";
 import { lines, PetEffects, usePetReaction } from "./PetInteraction";
-import { House, X } from "lucide-react";
+import { Coins, House, X } from "lucide-react";
 import type { Section, Shelf } from "./PetInventory";
 import "./pet.css";
 
@@ -166,7 +167,12 @@ export function PetWidget(props: PetHouseProps & { warning: string; coinFlash: b
             (event.shiftKey ? last : first)?.focus();
           }
         }}>
-        <header><h2><House size={18}/>宠物小屋</h2><button ref={close} aria-label="关闭宠物小屋" onClick={dismiss}><X size={16}/></button></header>
+        <header>
+          <h2><House size={20}/>宠物小屋</h2>
+          {alive && <div className="pet-wallet"><Coins size={17}/><span aria-label="金币余额"><b>{state.coins}</b></span>
+            <small>今日 +<b>{state.earnedDay === todayKey(new Date(props.time)) ? state.earned : 0}</b></small></div>}
+          <button ref={close} aria-label="关闭宠物小屋" onClick={dismiss}><X size={16}/></button>
+        </header>
         {warning && <p role="status">{warning}</p>}
         <PetHouse key={pet?.born} {...props} initialTab={initialTab} initialShelf={initialShelf}/>
       </section>

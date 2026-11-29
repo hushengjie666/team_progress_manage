@@ -5,7 +5,8 @@ import { DAY, emptyPet } from "../../src/focusPet/model";
 import { authenticatedState } from "./support/authenticatedState";
 import { openApp } from "./support/openApp";
 
-async function expectVisibleRows(grid: Locator, columns: number, rows: number) {
+async function expectVisibleRows(grid: Locator, rows: number) {
+  const columns = 2;
   const bounds = await grid.evaluate((el, columns) => {
     const view = el.getBoundingClientRect();
     const cards = [...el.querySelectorAll(".pet-item")];
@@ -29,10 +30,10 @@ for (const [width, height] of [[1365, 900], [1280, 800], [1280, 720], [390, 844]
   const mobile = width === 390;
   test.describe(`house inventory at ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
-    test("shows complete cards and scrolls below the fixed stage", async ({ page }, info) => {
+    test("keeps the room artwork and inventory rows in view", async ({ page }, info) => {
       const state = authenticatedState();
       const now = Date.now();
-      const pet = { ...emptyPet(), coins: 60, wardrobe: outfits.map(item => item.id),
+      const pet = { ...emptyPet(), coins: 60, wearing: { head: "beret", charm: "bow" }, wardrobe: outfits.map(item => item.id),
         bag: Object.fromEntries(foods.map(food => [food.id, 3])),
         pet: { name: "团团", species: "shiba", born: now - DAY, hungryAt: now + DAY / 2 } };
       await openApp(page, { ...state, settings: { ...state.settings, [PET_SETTING]: pet } });
@@ -50,13 +51,44 @@ for (const [width, height] of [[1365, 900], [1280, 800], [1280, 720], [390, 844]
       expect(box.y + box.height).toBeLessThanOrEqual(height);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
       expect(await launch.boundingBox()).toEqual(origin);
+      const home = (await house.locator(".pet-home").boundingBox())!;
+      const inventory = (await house.locator(".pet-inventory").boundingBox())!;
+      const actor = (await house.locator(".pet-stage-actor").boundingBox())!;
+      if (mobile) {
+        expect(home.y + home.height).toBeLessThanOrEqual(inventory.y);
+        expect(actor.width).toBeGreaterThanOrEqual(90);
+      } else {
+        expect(home.x + home.width).toBeLessThanOrEqual(inventory.x);
+        expect(home.y).toBeCloseTo(inventory.y, 0);
+        expect(home.height).toBeCloseTo(inventory.height, 0);
+        expect(actor.width).toBeGreaterThanOrEqual(120);
+        expect(box.height).toBeLessThanOrEqual(580);
+      }
+      const stage = house.locator(".pet-stage");
+      const clipped = await stage.evaluate(el => {
+        const room = el.getBoundingClientRect();
+        return [...el.querySelectorAll(".pet-room-art svg > *, .pet-stage-actor")].some(part => {
+          const r = part.getBoundingClientRect();
+          return r.top < room.top - 1 || r.bottom > room.bottom + 1 ||
+            r.left < room.left - 1 || r.right > room.right + 1;
+        });
+      });
+      expect(clipped).toBe(false);
       const grid = house.locator(".pet-items");
       for (const tab of ["背包喂食", "道具商店", "服饰", "衣橱换装"]) {
         await house.getByRole("button", { name: tab, exact: true }).click();
-        await expectVisibleRows(grid, mobile ? 2 : 3, mobile || height < 800 ? 1 : 2);
+        await expectVisibleRows(grid, mobile ? 1 : 2);
+        if (tab === "背包喂食") {
+          await expect(grid.locator(".pet-item")).toHaveCount(4);
+          if (!mobile) {
+            const last = (await grid.locator(".pet-item").last().boundingBox())!;
+            const viewport = (await grid.boundingBox())!;
+            expect(viewport.y + viewport.height - last.y - last.height).toBeLessThan(16);
+          }
+          await page.screenshot({ path: info.outputPath(`bag-${width}x${height}.png`) });
+        }
         if (tab === "服饰") {
           await page.screenshot({ path: info.outputPath(`shop-${width}x${height}.png`) });
-          const stage = house.locator(".pet-stage");
           const before = await stage.boundingBox();
           await grid.focus();
           await page.keyboard.press("End");

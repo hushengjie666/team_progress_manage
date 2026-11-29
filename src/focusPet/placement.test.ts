@@ -18,7 +18,7 @@ describe.each([[390, 844], [1365, 900]])("item dock inside %i × %i", (vw, vh) =
   });
 });
 
-it.each([[1280, 720, 580, 590], [1280, 800, 580, 656], [1365, 900, 580, 720], [390, 844, 370, 692]])(
+it.each([[1280, 720, 810, 548], [1280, 800, 810, 548], [1365, 900, 810, 548], [760, 600, 736, 504], [390, 844, 370, 692]])(
   "sizes the house for the full %i × %i viewport", (vw, vh, width, maxHeight) => {
     expect(houseSize(vw, vh)).toEqual({ width, maxHeight });
   },

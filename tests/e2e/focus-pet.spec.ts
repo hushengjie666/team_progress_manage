@@ -207,9 +207,13 @@ for (const mobile of [false, true]) {
       const start = async (el: Locator, target: Locator) => {
         await el.scrollIntoViewIfNeeded();
         const from = await center(el);
+        const to = await center(target);
+        if (!mobile && await target.evaluate(el => el.matches(".pet-stage-actor"))) {
+          expect(from.x).toBeGreaterThan(to.x + 120);
+        }
         if (touch) await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
         else { await page.mouse.move(from.x, from.y); await page.mouse.down(); }
-        await move(await center(target));
+        await move(to);
         await expect(page.locator(".pet-drag-ghost")).toBeVisible();
         await expect(target).toHaveAttribute("data-drop-target", "true");
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
