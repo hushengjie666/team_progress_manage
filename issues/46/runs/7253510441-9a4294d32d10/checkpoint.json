@@ -1,0 +1,47 @@
+{
+  "status": "ready_for_review",
+  "local_tests_passed": true,
+  "summary": "宠物小屋按视口居中，最大宽度 580px，高度上限为视口的 82% 且最多 720px。道具区独立滚动，桌面三列、手机两列。四个视口下卡片及按钮边界均通过检查。原有快捷栏避障、宠物锚点、投喂、试穿及取消通过回归。支持关闭按钮、Esc 和遮罩关闭并归还焦点。",
+  "tests": "编码前 .cache/venv/bin/python .agent-run/browser_probe.py --check-only 退出 2（native_browser_approval_required）；原生审批后 source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py 退出 0，桌面和手机 smoke 点击及截图通过。Node v24.22.3 与 CI 的 Node 24 对齐。npm ci、npm test -- src/focusPet/placement.test.ts（6/6）、npm run verify:fast（97 个文件、414 个测试及生产构建）、npm run typecheck:unused、npm run audit:health（769 个文件）各退出 0。source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/pet-e2e.py 调用 npm run test:e2e -- --config .cache/pet-playwright.config.ts focus-pet.spec.ts focus-pet-house.spec.ts，最终 13/13 通过，退出 0。样例前台服务试运行和托管入口均已通过桌面/手机验证，最终命令 source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/check-pet-preview.py http://127.0.0.1:62032/review/pet-house 退出 0。",
+  "risks": "本轮业务验证覆盖 Chromium headless shell 桌面及模拟触控手机。草稿 PR 发布、对新 head 的全仓远程 CI 核验与预览续期由宿主负责。",
+  "browser_smoke": {
+    "status": "passed",
+    "artifacts": [
+      ".agent-run/browser-smoke/result.json",
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ]
+  },
+  "browser_tests": {
+    "scope": "business_acceptance",
+    "status": "passed",
+    "command": "source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/pet-e2e.py",
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".cache/browser-artifacts/focus-pet-house-house-inve-2eea5-rolls-below-the-fixed-stage-chrome/shop-1365x900.png",
+      ".cache/browser-artifacts/focus-pet-house-house-inve-38157-rolls-below-the-fixed-stage-chrome/shop-1280x800.png",
+      ".cache/browser-artifacts/focus-pet-house-house-inve-5b91e-rolls-below-the-fixed-stage-chrome/shop-1280x720.png",
+      ".cache/browser-artifacts/focus-pet-house-house-inve-63d7f-rolls-below-the-fixed-stage-chrome/shop-390x844.png",
+      ".cache/.cache/pet-tests.json"
+    ]
+  },
+  "changed_files": [
+    "src/focusPet/PetWidget.tsx",
+    "src/focusPet/pet.css",
+    "src/focusPet/placement.ts",
+    "src/focusPet/placement.test.ts",
+    "tests/e2e/focus-pet.spec.ts",
+    "tests/e2e/focus-pet-house.spec.ts"
+  ],
+  "preview_url": "http://127.0.0.1:62032/review/pet-house",
+  "acceptance_entry": {
+    "kind": "preview",
+    "checks": [
+      "直接进入道具商店，切换美食、服饰、背包和衣橱，核对桌面前两排及手机首排卡片与按钮的完整度及可读性。",
+      "滚动服饰列表，再从背包或衣橱拖至宠物，检查舞台是否固定及投喂、试穿反馈。"
+    ]
+  },
+  "stage": "交接",
+  "resume_point": "宿主续期已核验的预览，发布草稿 PR。"
+}

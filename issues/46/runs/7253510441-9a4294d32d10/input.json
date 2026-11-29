@@ -1,0 +1,31 @@
+{
+  "allowed_actions": [
+    "implement",
+    "test",
+    "commit",
+    "push",
+    "draft_pr"
+  ],
+  "approval_comment_id": 7253502217,
+  "base_branch": "main",
+  "branch": "agent/issue-46",
+  "engineering_paths": [],
+  "initialization_paths": [],
+  "issue_number": 46,
+  "issue_url": "https://github.com/hushengjie666/team_progress_manage/issues/46",
+  "open_prs": [],
+  "protocol": "autodev.issue/v2",
+  "publisher_login": "hushengjie666",
+  "reopen_pr": null,
+  "review_preview_lan_host": null,
+  "revision": 1,
+  "run_id": "7253510441-9a4294d32d10",
+  "spec_sha256": "6af1c8088e506805352b0e586b3a2fcdc6bbd13ed3ef04c8f93c99e4aaeda62f",
+  "start_comment_id": 7253510441,
+  "start_confirmation": "用户回复「1」（选择：AD-016 确认并开工）",
+  "started_at": 1795943054,
+  "verification": {
+    "browser_required": true,
+    "reason": "Web 项目默认执行桌面/手机浏览器业务自动化验证；无浏览器界面的项目记录不适用原因。"
+  }
+}

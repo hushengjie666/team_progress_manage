@@ -1,0 +1,74 @@
+{
+  "approval_comment_id": 7253502217,
+  "archive_complete": false,
+  "artifacts": [
+    {
+      "path": "artifacts/browser-artifacts/focus-pet-house-house-inve-2eea5-rolls-below-the-fixed-stage-chrome/shop-1365x900.png",
+      "redacted": false,
+      "sha256": "99c1325d6c9ed6618413b4c1fe5ab59960167ec2a6b571146e5f070cc2539d3d",
+      "size": 321280,
+      "source_path": ".cache/browser-artifacts/focus-pet-house-house-inve-2eea5-rolls-below-the-fixed-stage-chrome/shop-1365x900.png"
+    },
+    {
+      "path": "artifacts/browser-artifacts/focus-pet-house-house-inve-38157-rolls-below-the-fixed-stage-chrome/shop-1280x800.png",
+      "redacted": false,
+      "sha256": "0e1e5210c9437b76258c0b62357259f32301f811aea25bffab317fd7308923ec",
+      "size": 271089,
+      "source_path": ".cache/browser-artifacts/focus-pet-house-house-inve-38157-rolls-below-the-fixed-stage-chrome/shop-1280x800.png"
+    }
+  ],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "6af1c8088e506805352b0e586b3a2fcdc6bbd13ed3ef04c8f93c99e4aaeda62f",
+      "size": 9311
+    },
+    "artifacts/browser-artifacts/focus-pet-house-house-inve-2eea5-rolls-below-the-fixed-stage-chrome/shop-1365x900.png": {
+      "sha256": "99c1325d6c9ed6618413b4c1fe5ab59960167ec2a6b571146e5f070cc2539d3d",
+      "size": 321280
+    },
+    "artifacts/browser-artifacts/focus-pet-house-house-inve-38157-rolls-below-the-fixed-stage-chrome/shop-1280x800.png": {
+      "sha256": "0e1e5210c9437b76258c0b62357259f32301f811aea25bffab317fd7308923ec",
+      "size": 271089
+    },
+    "checkpoint.json": {
+      "sha256": "fb3be8eee5b548dd9aac089b1ff6246c411ae91b54c930496fa620f9d3166ef8",
+      "size": 3459
+    },
+    "context.json": {
+      "sha256": "b2ce411e34bad4fd45a1d0f32ebba2a901da39b2f78bb2f2be5ffbad4c9c10dc",
+      "size": 1057
+    },
+    "handoff.json": {
+      "sha256": "d76ee3eb11069a42effa856aa63c6d7785d6bc3ac6089a7a9bfde25c6b840de6",
+      "size": 3365
+    },
+    "input.json": {
+      "sha256": "9b91d5617f136321488292d2dd2fa72f441095ddc9d2885cae5771948e8e8764",
+      "size": 978
+    }
+  },
+  "head_sha": "0369f4a049bafa1b993e6b30e652808e54ac4483",
+  "issue_number": 46,
+  "omitted": [
+    {
+      "path": ".cache/.cache/pet-tests.json",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/focus-pet-house-house-inve-5b91e-rolls-below-the-fixed-stage-chrome/shop-1280x720.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/focus-pet-house-house-inve-63d7f-rolls-below-the-fixed-stage-chrome/shop-390x844.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-11-29T09:13:40+00:00",
+  "revision": 1,
+  "run_id": "7253510441-9a4294d32d10",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "6af1c8088e506805352b0e586b3a2fcdc6bbd13ed3ef04c8f93c99e4aaeda62f",
+  "start_comment_id": 7253510441,
+  "status": "ready_for_review"
+}
