@@ -17,6 +17,7 @@ export type AppLifecycleHooksOptions = {
   undoTimerRef: Ref<number | null>;
   stopNoiseRef: Ref<(() => void) | null>;
   reminderSentRef: Ref<Set<string>>;
+  onTimerExpired: (timer: NonNullable<AppState["activeTimer"]>, next: AppState) => void;
   runTeamCommand: TeamDataRuntime["runTeamCommand"];
   setState: Setter<AppState | null>;
   setToast: (message: string) => void;

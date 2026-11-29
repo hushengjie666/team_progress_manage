@@ -1,5 +1,8 @@
 import React from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { platformCapabilities } from "./platformCapabilities";
 import ReactDOM from "react-dom/client";
+import { DesktopReminder } from "./petReminder/DesktopReminder";
 import { App } from "./App";
 import { scheduleTauriLaunchFocus } from "./tauriLaunchFocus";
 import { installTimerSoundUnlock } from "./notifications";
@@ -13,13 +16,17 @@ const prepareTauriSmokeRuntime = async () => {
 };
 
 void prepareTauriSmokeRuntime().then(() => {
-  scheduleTauriLaunchFocus();
-  installTimerSoundUnlock();
+  const platform = platformCapabilities();
+  const reminder = platform.isTauri && !platform.isMobile && getCurrentWindow().label === "pet-timer-reminder";
+  if (!reminder) {
+    scheduleTauriLaunchFocus();
+    installTimerSoundUnlock();
+  }
 
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
       <AppErrorBoundary>
-        <App />
+        {reminder ? <DesktopReminder /> : <App />}
       </AppErrorBoundary>
     </React.StrictMode>,
   );

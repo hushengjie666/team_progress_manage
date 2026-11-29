@@ -33,7 +33,7 @@ describe("timer expiration lifecycle", () => {
     vi.stubGlobal("document", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
     const setState = vi.fn();
     const runTeamCommand = vi.fn();
-    const options = { state, stateRef, setState, runTeamCommand, setToast: vi.fn() };
+    const options = { state, stateRef, setState, runTeamCommand, onTimerExpired: vi.fn(), setToast: vi.fn() };
     useRunningTimerInterval(options);
 
     stateRef.current = { ...state, activeTimer: { ...state.activeTimer!, plannedEndAt: new Date(0).toISOString() } };
@@ -41,6 +41,7 @@ describe("timer expiration lifecycle", () => {
     callbacks.forEach((callback) => callback());
 
     expect(stateRef.current.activeTimer).toMatchObject({ mode: mode === "focus" ? "short_break" : "focus", prepared: true });
+    expect(options.onTimerExpired).toHaveBeenCalledOnce();
     expect(mocks.announceTimerEnd).toHaveBeenCalledOnce();
     if (mode === "focus") {
       expect(stateRef.current.tasks[0].actualPomodoros).toBe(initial.tasks[0].actualPomodoros + 1);

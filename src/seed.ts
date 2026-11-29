@@ -36,6 +36,8 @@ export const createInitialState = (): AppState => ({
     soundEnabled: true,
     whiteNoise: "off",
     whiteNoiseVolume: 35,
+    timerEndPopupEnabled: true,
+    timerEndDesktopWindowEnabled: true,
     timerEndSound: "soft",
     timerEndSoundVolume: 100,
     timerEndSoundRepeats: 1,

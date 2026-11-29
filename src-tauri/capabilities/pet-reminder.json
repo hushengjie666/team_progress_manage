@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "pet-reminder",
+  "description": "Receive card updates in the desktop timer reminder.",
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["pet-timer-reminder"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

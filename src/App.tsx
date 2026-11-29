@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef } from "react";
 import { createAppLoadedRuntimes } from "./appLoadedRuntimes";
+import { TimerReminderContext, useTimerReminder } from "./petReminder/useTimerReminder";
 import { useAppLifecycleHooks } from "./appLifecycleHooks";
 import { useAppKeyboardShortcuts } from "./appKeyboardShortcuts";
 import { useAppViewModelHooks } from "./appViewModelHooks";
@@ -54,7 +55,9 @@ export function App() {
     teamDataRuntime, appShell.backendPassword, platformAccounts, appShell.workspaceInvitations, appShell.projectInvitations,
   ]);
 
+  const timerReminder = useTimerReminder(state, stateRef, () => loadedRuntimesRef.current?.focusActions.toggleTimer());
   useAppLifecycleHooks({
+    onTimerExpired: timerReminder.expired,
     state,
     loaded,
     toast,
@@ -173,25 +176,27 @@ export function App() {
   }
 
   return (
-    <AppAuthenticatedShellContainer
-      shell={appShell}
-      viewModel={{
-        ...appViewModel,
-        todayPlan,
-        workspaceModel,
-      }}
-      state={state}
-      navigation={loadedRuntimes.navigation}
-      quickProject={loadedRuntimes.quickProject}
-      workspaceAccountRuntime={workspaceAccountRuntime}
-      taskActions={loadedRuntimes.taskActions}
-      focusActions={loadedRuntimes.focusActions}
-      projectActions={loadedRuntimes.projectActions}
-      settingsActions={loadedRuntimes.settingsActions}
-      backendActions={backendActions}
-      authActions={authActions}
-      loadDemoData={loadedRuntimes.loadDemoData}
-      runCommand={loadedRuntimes.runCommand}
-    />
+    <TimerReminderContext.Provider value={timerReminder.controls}>
+      <AppAuthenticatedShellContainer
+        shell={appShell}
+        viewModel={{
+          ...appViewModel,
+          todayPlan,
+          workspaceModel,
+        }}
+        state={state}
+        navigation={loadedRuntimes.navigation}
+        quickProject={loadedRuntimes.quickProject}
+        workspaceAccountRuntime={workspaceAccountRuntime}
+        taskActions={loadedRuntimes.taskActions}
+        focusActions={loadedRuntimes.focusActions}
+        projectActions={loadedRuntimes.projectActions}
+        settingsActions={loadedRuntimes.settingsActions}
+        backendActions={backendActions}
+        authActions={authActions}
+        loadDemoData={loadedRuntimes.loadDemoData}
+        runCommand={loadedRuntimes.runCommand}
+      />
+    </TimerReminderContext.Provider>
   );
 }
