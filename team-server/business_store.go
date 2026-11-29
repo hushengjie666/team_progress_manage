@@ -68,7 +68,7 @@ func businessLoadRowsByColumn(ctx context.Context, q sqlRunner, spec businessEnt
 	result := []businessRow{}
 	seen := map[string]bool{}
 	for start := 0; start < len(values); start += businessQueryBatch {
-		items, err := businessLoadRowBatch(ctx, q, spec, workspaceID, column, values[start:min(start+businessQueryBatch, len(values))])
+		items, err := businessLoadRowBatch(ctx, q, spec, workspaceID, column, values[start:businessQueryBatchEnd(start, len(values))])
 		if err != nil {
 			return nil, err
 		}
@@ -84,6 +84,14 @@ func businessLoadRowsByColumn(ctx context.Context, q sqlRunner, spec businessEnt
 }
 
 const businessQueryBatch = 200
+
+func businessQueryBatchEnd(start, length int) int {
+	end := start + businessQueryBatch
+	if end > length {
+		return length
+	}
+	return end
+}
 
 func workspaceQueryArgs(workspaceID string, values []string) []any {
 	args := make([]any, 1, len(values)+1)

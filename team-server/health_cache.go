@@ -38,7 +38,7 @@ func (a *app) healthStorageSummary(ctx context.Context) map[string]any {
 	cache.loading = make(chan struct{})
 	cache.mu.Unlock()
 	// A caller disconnecting must not cancel the shared, time-bounded count.
-	value := a.loadStorageSummary(context.WithoutCancel(ctx))
+	value := a.loadStorageSummary()
 	cache.mu.Lock()
 	cache.value = value
 	cache.expires = time.Now().Add(15 * time.Second)

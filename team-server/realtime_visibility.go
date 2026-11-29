@@ -42,7 +42,7 @@ func (v *broadcastVisibility) taskProjects(ctx context.Context, workspace string
 	v.projectsByTask[workspace] = projects
 	ids := teamUniqueStrings(v.taskIDs[workspace])
 	for start := 0; start < len(ids); start += businessQueryBatch {
-		batch := ids[start:min(start+businessQueryBatch, len(ids))]
+		batch := ids[start:businessQueryBatchEnd(start, len(ids))]
 		// Return the requested spelling so lookup retains MySQL's identifier collation.
 		args := []any{}
 		for _, id := range batch {

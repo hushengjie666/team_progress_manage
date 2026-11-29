@@ -30,7 +30,7 @@ func businessLoadDailyPlanRowsForProjects(ctx context.Context, q sqlRunner, work
 		references[id] = true
 	}
 	for start := 0; start < len(taskIDs); start += businessQueryBatch {
-		batch := taskIDs[start:min(start+businessQueryBatch, len(taskIDs))]
+		batch := taskIDs[start:businessQueryBatchEnd(start, len(taskIDs))]
 		in := " IN (" + teamPlaceholders(len(batch)) + ")"
 		// The taskId extension and relation strings follow the same whitespace
 		// normalization as businessReferencedTaskIDs.

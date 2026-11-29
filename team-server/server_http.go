@@ -98,11 +98,11 @@ func (a *app) handleHealth(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, payload)
 }
 
-func (a *app) loadStorageSummary(parent context.Context) map[string]any {
+func (a *app) loadStorageSummary() map[string]any {
 	if a.db == nil {
 		return nil
 	}
-	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	summary := map[string]any{
 		"driver": "mysql",
