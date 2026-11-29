@@ -1,0 +1,38 @@
+{
+  "allowed_actions": [
+    "implement",
+    "test",
+    "commit",
+    "push",
+    "draft_pr"
+  ],
+  "approval_comment_id": 7251836630,
+  "base_branch": "main",
+  "branch": "agent/issue-45",
+  "dependencies": [
+    {
+      "issue_number": 41,
+      "merge_commit_sha": "60a19073d3c9f22b34d17072872c5b4bdf77eacd",
+      "pr_number": 43
+    }
+  ],
+  "engineering_paths": [],
+  "initialization_paths": [],
+  "issue_number": 45,
+  "issue_url": "https://github.com/hushengjie666/team_progress_manage/issues/45",
+  "open_prs": [],
+  "protocol": "autodev.issue/v2",
+  "publisher_login": "hushengjie666",
+  "reopen_pr": null,
+  "review_preview_lan_host": null,
+  "revision": 1,
+  "run_id": "7251844364-e9615ab7096e",
+  "spec_sha256": "41d1ddffbe9d3d38480517a788a91c06a259121da9fa4e3379e89f91df9e5b6a",
+  "start_comment_id": 7251844364,
+  "start_confirmation": "用户回复「1」（选择：确认 AD-015 并排期开工）",
+  "started_at": 1795942512,
+  "verification": {
+    "browser_required": true,
+    "reason": "Web 项目默认执行桌面/手机浏览器业务自动化验证；无浏览器界面的项目记录不适用原因。"
+  }
+}

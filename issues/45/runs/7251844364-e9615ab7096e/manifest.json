@@ -1,0 +1,55 @@
+{
+  "approval_comment_id": 7251836630,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "41d1ddffbe9d3d38480517a788a91c06a259121da9fa4e3379e89f91df9e5b6a",
+      "size": 12432
+    },
+    "checkpoint.json": {
+      "sha256": "35207d6f731dc3bfdd6493debb139edfad4baecd3f6f555d5af24ec74bff7b5b",
+      "size": 5677
+    },
+    "context.json": {
+      "sha256": "e43e90a5f3295d4b7c76c494ce806b3edfa91d30ee057f8bece5b2291e7f6e10",
+      "size": 1219
+    },
+    "handoff.json": {
+      "sha256": "c8ee0c70f792e104d3fef541367a1ec3182b65446e8173cb13233a753cbca0b5",
+      "size": 5572
+    },
+    "input.json": {
+      "sha256": "0e82f61ceadd55dd2f53e4489ff836a54c1160b70754ef234ff7714a35923ecf",
+      "size": 1140
+    }
+  },
+  "head_sha": "ace55c6d2ae79a9883a353fa058c5bac09d3a133",
+  "issue_number": 45,
+  "omitted": [
+    {
+      "path": ".cache/acceptance-evidence/desktop-celebration.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/acceptance-evidence/desktop-wake.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/acceptance-evidence/mobile-celebration.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/acceptance-evidence/mobile-wake.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-11-29T09:15:15+00:00",
+  "revision": 1,
+  "run_id": "7251844364-e9615ab7096e",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "41d1ddffbe9d3d38480517a788a91c06a259121da9fa4e3379e89f91df9e5b6a",
+  "start_comment_id": 7251844364,
+  "status": "ready_for_review"
+}

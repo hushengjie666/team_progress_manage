@@ -1,0 +1,69 @@
+{
+  "status": "ready_for_review",
+  "summary": "GH-45 / AD-015 已实现。专注、短休息及阶段休息自然到期按 sessionId 去重，展示跨页面持续提醒。复用宠物形象和三层穿戴，区分庆祝舞与招手舞，支持减弱动效、纪念态及未领养时钟兜底。主按钮复用已准备阶段的计时动作。设置兼容旧缓存、支持两个默认开启的开关及无副作用预览。Tauri 桌面使用独立置顶小窗，按提醒 ID 联动主窗口、复用与清理，失败时回退到应用内。",
+  "tests": "编码前 .cache/browser-python/bin/python .agent-run/browser_probe.py --check-only 退出 2，返回 native_browser_approval_required；原生审批后 env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/probe/bin/python .agent-run/browser_probe.py 退出 0，两视口点击及截图通过。使用 CI 同主版本 Node v24.22.3。npm run verify:fast 退出 0（99 个文件、419 项 Vitest 通过及生产构建通过）；npm run typecheck:test、npm run typecheck:unused、npm run audit:health 各退出 0（777 文件）。env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/probe/bin/python .agent-run/browser_probe.py --run .cache/tools/node_modules/node/bin/node .cache/run-e2e.mjs 退出 0，125 项中 119 通过、6 项依仓库既有设备条件跳过；四项新增桌面/手机业务用例均通过。覆盖设置与刷新持久化、专注/短休息/阶段休息自然到期、各页面、穿戴/无宠物、下一阶段、手动作废、关闭方式、减弱动效与窄屏布局。cargo check --locked --manifest-path src-tauri/Cargo.toml、cargo test --locked --manifest-path src-tauri/Cargo.toml 各退出 0（7 项 Rust 单测）。cargo build --locked --features tauri/custom-protocol --bin timemanage-desktop --manifest-path .cache/review/desktop/src-tauri/Cargo.toml 退出 0。env TMPDIR=\"$PWD/.cache/tmp\" python3 .cache/review/run-native.py 退出 0，真实 macOS 置顶/主窗隐藏、穿搭、启动下一番茄、显式唤起、重复预览/新计时清理及应用内降级通过。env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/probe/bin/python .agent-run/browser_probe.py --run .cache/tools/node_modules/node/bin/node .cache/review/live-check.mjs 退出 0，实际预览地址直接进入已登录样例设置。git diff --check 退出 0。",
+  "risks": "原生窗口本轮实测平台为 macOS，Windows 桌面显示效果未实机验证。浏览器使用隔离样例，Chrome 桌面项目使用同版本 Chromium headless shell。6 项是仓库既有设备条件跳过。CI 使用 Node 24，Go 1.26.11（go.mod 声明 1.22），macOS Rust 作业使用 runner 工具链；本地 rustc/cargo 1.94.0，crate 声明最低 Rust 1.77.2。Go、迁移及 CI 不涉及本轮改动。实际 PR 检查由宿主发布 agent/issue-45 后按新 head 核对。预览由宿主续期，桌面样例仅绑定本轮 loopback 地址。",
+  "local_tests_passed": true,
+  "browser_tests": {
+    "scope": "business_acceptance",
+    "status": "passed",
+    "command": "env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/probe/bin/python .agent-run/browser_probe.py --run .cache/tools/node_modules/node/bin/node .cache/run-e2e.mjs",
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".cache/acceptance-evidence/desktop-celebration.png",
+      ".cache/acceptance-evidence/desktop-wake.png",
+      ".cache/acceptance-evidence/mobile-celebration.png",
+      ".cache/acceptance-evidence/mobile-wake.png"
+    ]
+  },
+  "browser_smoke": {
+    "scope": "environment_smoke",
+    "status": "passed",
+    "command": "env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/probe/bin/python .agent-run/browser_probe.py",
+    "exit_code": 0,
+    "artifacts": [
+      ".agent-run/browser-smoke/result.json",
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ]
+  },
+  "acceptance_entry": {
+    "kind": "preview",
+    "checks": [
+      "在已登录的计时偏好页点击「预览宠物弹窗」，查看小满的帽子、背心、铃铛及节奏舞是否清晰。",
+      "在专用桌面样例启动短休息并隐藏主窗口，观察提醒的位置和醒目程度，再点击「开始下一个番茄」。"
+    ]
+  },
+  "preview_url": "http://127.0.0.1:58370/reminder",
+  "native_desktop": {
+    "status": "passed",
+    "exit_code": 0,
+    "command": "env TMPDIR=\"$PWD/.cache/tmp\" python3 .cache/review/run-native.py",
+    "artifacts": [
+      ".cache/acceptance-evidence/native-desktop.json",
+      ".cache/acceptance-evidence/review-ready.json"
+    ],
+    "review": {
+      "backend": "http://127.0.0.1:58370",
+      "working_directory": ".",
+      "launch_command": ".cache/review/bin/TimeManage-GH45",
+      "session_mode": "isolated_sample"
+    }
+  },
+  "verification_logs": [
+    ".cache/verification/fast.log",
+    ".cache/verification/unused.log",
+    ".cache/verification/ts-tests.log",
+    ".cache/verification/health.log",
+    ".cache/verification/rust-check.log",
+    ".cache/verification/rust-test.log",
+    ".cache/verification/full-final.log",
+    ".cache/verification/native-build.log",
+    ".cache/verification/native.log"
+  ],
+  "dependency_check": "git merge-base --is-ancestor 60a19073d3c9f22b34d17072872c5b4bdf77eacd HEAD：退出 0。",
+  "base_head": "76143f3f7fa92f3ed9c7f820131ae88836498eab",
+  "stage": "verified",
+  "resume": "由宿主发布草稿 PR、续期预览并核对新 head 的 CI。"
+}
