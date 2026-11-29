@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeDock } from "./placement";
+import { houseSize, placeDock } from "./placement";
 
 describe.each([[390, 844], [1365, 900]])("item dock inside %i × %i", (vw, vh) => {
   it("leaves the pet hit area uncovered at each corner and the centre", () => {
@@ -17,3 +17,9 @@ describe.each([[390, 844], [1365, 900]])("item dock inside %i × %i", (vw, vh) =
     }
   });
 });
+
+it.each([[1280, 720, 810, 548], [1280, 800, 810, 548], [1365, 900, 810, 548], [760, 600, 736, 504], [390, 844, 370, 692]])(
+  "sizes the house for the full %i × %i viewport", (vw, vh, width, maxHeight) => {
+    expect(houseSize(vw, vh)).toEqual({ width, maxHeight });
+  },
+);

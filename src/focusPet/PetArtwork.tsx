@@ -29,22 +29,52 @@ export function FoodArt({ food }: { food: Food }) {
 export function RoomArt({ mood }: { mood: Mood }) {
   const id = useId().replace(/:/g, "");
   const sky = mood === "crisis" ? "#eab0a1" : mood === "hungry" ? "#b5c5be" : mood === "focus" ? "#f6c689" : "#b6ddda";
-  return <svg className="pet-room-art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><pattern id={id} width="20" height="20" patternUnits="userSpaceOnUse"><path d="m6 8 2-3 2 3-2 3Z" fill="#b5aa7d" opacity=".25"/></pattern></defs>
-    <path fill="#eee2b8" d="M0 0h400v150H0z"/><path fill={'url(#' + id + ')'} d="M0 0h400v110H0z"/>
-    <path fill="#d1aa7c" d="M0 101h400v49H0z"/><g stroke="#b48762" fill="none" opacity=".5"><path d="M0 113h400M0 132h400M85 101l-52 49m121-49-18 49m106-49 20 49m68-49 55 49"/></g>
-    <g stroke="#946d4b" strokeWidth="3"><rect x="36" y="12" width="88" height="72" rx="20" fill="#e4b580"/>
-      <rect x="42" y="18" width="76" height="58" rx="15" fill={sky}/></g>
-    <circle cx="64" cy="35" r="9" fill="#fff1ac"/><path fill="#93b58e" d="M43 61q24-22 42-5 18-11 32-6v19q0 6-9 6H52q-8 0-9-7Z"/>
-    <path stroke="#b78658" strokeWidth="4" d="M80 17v59M42 48h76"/><rect x="30" y="79" width="100" height="7" rx="3" fill="#ad8459"/>
-    <path fill="#fff7cd" opacity=".27" d="m44 84 70 0 106 53-97 0Z"/>
-    <ellipse cx="208" cy="129" rx="76" ry="14" fill="#af8a63" opacity=".35"/>
-    <ellipse cx="207" cy="126" rx="77" ry="14" fill="#90a98b"/><ellipse cx="207" cy="126" rx="66" ry="10" fill="none" stroke="#d9dab2" strokeDasharray="3 3"/>
-    <path stroke="#8d6c4b" strokeWidth="3" fill="none" d="M337 92q-2-21 5-40m-5 24-13-11m14 1 13-11"/>
-    <g fill="#77976b"><ellipse cx="325" cy="61" rx="7" ry="12" transform="rotate(-34 325 61)"/><ellipse cx="350" cy="53" rx="8" ry="13" transform="rotate(33 350 53)"/><ellipse cx="340" cy="46" rx="6" ry="11"/></g>
-    <path fill="#bf8465" stroke="#976a51" strokeWidth="2" d="M319 83h34l-5 25q-12 5-24-1Z"/><rect x="317" y="80" width="38" height="8" rx="3" fill="#d89c77"/>
-    <path stroke="#977552" strokeWidth="2" d="M280 0v16"/><path fill={mood === "focus" ? "#ffc85b" : "#b59b69"} d="M261 32q2-16 19-16t19 16Z"/>
-    <ellipse cx="280" cy="32" rx="19" ry="3" fill="#ffe2a3"/>
-    {mood === "focus" && <path fill="#ffe49c" opacity=".4" d="m263 34-51 91h126l-42-91Z"/>}
+  return <svg className="pet-room-art" aria-hidden="true">
+    <defs>
+      <pattern id={id} width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="m6 8 2-3 2 3-2 3Z" fill="#bba577" opacity=".3"/>
+      </pattern>
+      <linearGradient id={id + "wall"} x2="0" y2="1">
+        <stop stopColor="#fff0cb"/><stop offset="1" stopColor="#e8d7aa"/>
+      </linearGradient>
+    </defs>
+    <rect width="100%" height="100%" fill={'url(#' + id + 'wall)'}/>
+    <rect width="100%" height="71%" fill={'url(#' + id + ')'}/>
+    <svg y="70%" width="100%" height="30%" viewBox="0 0 400 80" preserveAspectRatio="none">
+      <rect width="400" height="80" fill="#d6ac80"/>
+      <path d="M0 6h400M0 26h400M0 58h400M85 0 22 80m138-80-28 80m113-80 27 80m52-80 67 80" stroke="#b88a63" fill="none"/>
+      <path d="M0 2h400" stroke="#916e51" strokeWidth="4"/>
+    </svg>
+    <svg x="5%" y="17%" width="36%" height="40%" viewBox="0 0 112 100">
+      <g stroke="#926844" strokeWidth="3">
+        <rect x="8" y="4" width="96" height="84" rx="22" fill="#dfaf76"/>
+        <rect x="14" y="10" width="84" height="72" rx="17" fill={sky}/>
+      </g>
+      <circle cx="36" cy="31" r="11" fill="#fff2b3"/>
+      <path fill="#fff9dd" d="M61 32q1-6 7-5 4-9 12-3 6 0 7 8Z"/>
+      <path fill="#99ba93" d="M15 62q20-22 44-7 22-17 38-8v18q0 15-17 16H31q-16 0-16-16Z"/>
+      <path stroke="#b68454" strokeWidth="4" d="M55 11v70M15 47h82"/>
+      <rect x="2" y="86" width="108" height="8" rx="3" fill="#a37a54"/>
+    </svg>
+    <line x1="72%" x2="72%" y1="0" y2="11%" stroke="#8d7355" strokeWidth="2"/>
+    <svg x="61%" y="10%" width="22%" height="16%" viewBox="0 0 64 46" preserveAspectRatio="xMidYMin meet">
+      <path fill="#fdedaa" d="M21 31h22q-4 17-15 9Z"/>
+      <path fill={mood === "focus" ? "#edb456" : "#98ab83"} stroke="#727d61" strokeWidth="2"
+        d="M3 32q5-24 26-27h6q21 3 26 27Z"/>
+      <ellipse cx="32" cy="32" rx="29" ry="4" fill="#ffe1a2" stroke="#a28c64"/>
+    </svg>
+    <svg x="76%" y="43%" width="20%" height="33%" viewBox="0 0 62 94" preserveAspectRatio="xMidYMax meet">
+      <path d="M30 67q-1-29 6-48m-5 30L15 34m17 5 18-18" fill="none" stroke="#657c50" strokeWidth="3"/>
+      <g fill="#789868" stroke="#647e59">
+        <ellipse cx="15" cy="32" rx="8" ry="15" transform="rotate(-36 15 32)"/>
+        <ellipse cx="48" cy="21" rx="8" ry="15" transform="rotate(32 48 21)"/>
+        <ellipse cx="33" cy="17" rx="7" ry="15" transform="rotate(-10 33 17)"/>
+      </g>
+      <path fill="#cb9274" stroke="#99694e" strokeWidth="2" d="M10 61h41l-6 28q-15 6-29-1Z"/>
+      <rect x="8" y="58" width="45" height="9" rx="3" fill="#e0a584"/>
+    </svg>
+    <ellipse cx="50%" cy="87%" rx="32%" ry="7%" fill="#aa835e" opacity=".45"/>
+    <ellipse cx="50%" cy="86%" rx="32%" ry="7%" fill="#91ab91" stroke="#718e74"/>
+    <ellipse cx="50%" cy="86%" rx="29%" ry="5.4%" fill="none" stroke="#e4dfba" strokeDasharray="4 3"/>
   </svg>;
 }

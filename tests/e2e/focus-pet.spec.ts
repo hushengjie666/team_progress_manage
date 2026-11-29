@@ -207,9 +207,13 @@ for (const mobile of [false, true]) {
       const start = async (el: Locator, target: Locator) => {
         await el.scrollIntoViewIfNeeded();
         const from = await center(el);
+        const to = await center(target);
+        if (!mobile && await target.evaluate(el => el.matches(".pet-stage-actor"))) {
+          expect(from.x).toBeGreaterThan(to.x + 120);
+        }
         if (touch) await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
         else { await page.mouse.move(from.x, from.y); await page.mouse.down(); }
-        await move(await center(target));
+        await move(to);
         await expect(page.locator(".pet-drag-ghost")).toBeVisible();
         await expect(target).toHaveAttribute("data-drop-target", "true");
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -329,7 +333,7 @@ for (const mobile of [false, true]) {
       expect(await launch.boundingBox()).toEqual({ ...before, ...moved });
     });
 
-    test("keeps the action ring and house clear of controls at the four saved corners", async ({ page }, info) => {
+    test("avoids controls with the ring and centers the house at all four saved pet corners", async ({ page }, info) => {
       const initial = authenticatedState();
       const now = Date.now();
       const saved = { ...emptyPet(), coins: 243, wardrobe: ["leaf"], wearing: { head: "leaf" },
@@ -348,7 +352,7 @@ for (const mobile of [false, true]) {
         await launch.click();
         expect(await launch.boundingBox()).toEqual(origin);
         await launch.click();
-        const surface = page.locator(".pet-ring, .pet-house");
+        const surface = page.locator(".pet-ring");
         const geometry = () => surface.evaluateAll(nodes => {
           const controls = [...document.querySelectorAll(".topbar, .timer-controls button, .focus-layout button")].map(el => el.getBoundingClientRect());
           return nodes.every(el => {
@@ -367,9 +371,15 @@ for (const mobile of [false, true]) {
         await page.screenshot({ path: info.outputPath(device + "-corner-" + x + "-" + y + ".png") });
         await page.getByRole("button", { name: "宠物小屋", exact: true }).click();
         expect(await launch.boundingBox()).toEqual(origin);
-        await expect(surface).toHaveCount(1);
-        expect(await geometry()).toBe(true);
-        await page.keyboard.press("Escape");
+        const house = page.getByRole("dialog", { name: "宠物小屋" });
+        const box = (await house.boundingBox())!;
+        const viewport = page.viewportSize()!;
+        expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThanOrEqual(1);
+        await expect(house.getByRole("button", { name: "关闭宠物小屋" })).toBeFocused();
+        if (x === 0) await page.keyboard.press("Escape");
+        else await page.mouse.click(18, viewport.height - 12);
+        await expect(house).toHaveCount(0);
         await expect(launch).toBeFocused();
         expect(await launch.boundingBox()).toEqual(origin);
         await launch.click();

@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { Coins, Pencil } from "lucide-react";
-import { todayKey } from "../seed";
+import { Hand, Pencil } from "lucide-react";
 import { foods, outfits, species, type Outfit } from "./catalog";
 import { condition, type PetAction, type PetState } from "./model";
 import { PetPortrait, type Mood } from "./PetPortrait";
@@ -48,27 +47,29 @@ export function PetHouse({ state, time, mood, busy, send, initialTab, initialShe
   const seconds = Math.ceil(left / 1000);
   const countdown = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map(value => String(value).padStart(2, "0")).join(":");
-  return <>
-    <div className="pet-hud"><div className="pet-wallet"><Coins size={17}/><span aria-label="金币余额"><b>{state.coins}</b></span><small>今日 +<b>{state.earnedDay === todayKey(new Date(time)) ? state.earned : 0}</b></small></div>
-      <div className="pet-meter"><small>饱食度 <b>{Math.ceil(fullness)} / 100</b></small><EnergyBar value={fullness}/></div></div>
-    {fullness === 0 && <p className="pet-crisis">饥饿危机 · 距饿死 {countdown}</p>}
-    <div className={'pet-stage stage-' + mood}>
-      <RoomArt mood={mood}/>
-      <DragGhost drag={drag}/>
-      <span className="pet-stage-label">{(hover?.kind === "feed" && dropHint(hover, full)) || (fit ? "试穿 · " + fit.name : ({ happy: "晴日小憩", focus: "专注陪伴中", hungry: "肚子有点饿", crisis: "等待投喂", eating: "吃得好开心", dead: "" })[mood])}</span>
-      <button ref={target} data-drop-target={Boolean(hover)} className={'pet-stage-actor action-' + reaction?.kind} aria-label={'摸摸' + pet.name}
-        onClick={() => play({ kind: "pat", text: "最喜欢你啦！" })}>
-        <span key={reaction?.id}><PetPortrait animal={pet.species} mood={(reaction?.kind === "pat" || (hover?.kind === "feed" && !full)) ? "eating" : mood} wearing={wearing}/></span>
-      </button>{!hover && <PetEffects reaction={reaction}/>}
+  return <div className="pet-house-body">
+    <div className="pet-home">
+      <div className={'pet-stage stage-' + mood}>
+        <RoomArt mood={mood}/>
+        <span className="pet-stage-label">{(hover?.kind === "feed" && dropHint(hover, full)) || (fit ? "试穿 · " + fit.name : ({ happy: "晴日小憩", focus: "专注陪伴中", hungry: "肚子有点饿", crisis: "等待投喂", eating: "吃得好开心", dead: "" })[mood])}</span>
+        <button ref={target} data-drop-target={Boolean(hover)} className={'pet-stage-actor action-' + reaction?.kind} aria-label={'摸摸' + pet.name}
+          onClick={() => play({ kind: "pat", text: "最喜欢你啦！" })}>
+          <span key={reaction?.id}><PetPortrait animal={pet.species} mood={(reaction?.kind === "pat" || (hover?.kind === "feed" && !full)) ? "eating" : mood} wearing={wearing}/></span>
+        </button>{!hover && <PetEffects reaction={reaction}/>}
+      </div>
+      <div className="pet-identity">{rename !== undefined ? <form className="pet-rename" onSubmit={async e => {
+        e.preventDefault(); if (await send({ kind: "rename", name: rename })) setRename(undefined);
+      }}><input autoFocus aria-label="新昵称" maxLength={24} value={rename} onChange={e => setRename(e.target.value)}/>
+        <button disabled={busy || !rename.trim()}>保存昵称</button><button type="button" onClick={() => setRename(undefined)}>取消</button></form> :
+        <><h3>{pet.name}</h3><button aria-label="修改昵称" onClick={() => setRename(pet.name)}><Pencil size={13}/></button>
+          <small>{species[pet.species]} · 陪伴 {days} 天</small></>}
+      </div>
+      {state.past > 0 && <small>曾陪伴 {state.past} 位伙伴 · 最长 {state.longest} 天</small>}
+      <div className="pet-meter"><small>饱食度 <b>{Math.ceil(fullness)} / 100</b></small><EnergyBar value={fullness}/></div>
+      {fullness === 0 && <p className="pet-crisis">饥饿危机 · 距饿死 {countdown}</p>}
+      <p className="pet-home-hint"><Hand size={14}/>点一点摸摸它，或把道具拖给它</p>
     </div>
-    <div className="pet-identity">{rename !== undefined ? <form className="pet-rename" onSubmit={async e => {
-      e.preventDefault(); if (await send({ kind: "rename", name: rename })) setRename(undefined);
-    }}><input autoFocus aria-label="新昵称" maxLength={24} value={rename} onChange={e => setRename(e.target.value)}/>
-      <button disabled={busy || !rename.trim()}>保存昵称</button><button type="button" onClick={() => setRename(undefined)}>取消</button></form> :
-      <><h3>{pet.name}</h3><button aria-label="修改昵称" onClick={() => setRename(pet.name)}><Pencil size={13}/></button>
-        <small>{species[pet.species]} · 陪伴 {days} 天</small></>}
-    </div>
-    {state.past > 0 && <small>曾陪伴 {state.past} 位伙伴 · 最长 {state.longest} 天</small>}
+    <DragGhost drag={drag}/>
     <PetInventory {...{ state, busy, tab, shelf, bind, select, preview, tryOn }} send={perform} full={full}/>
-  </>;
+  </div>;
 }
