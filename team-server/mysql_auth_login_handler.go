@@ -26,6 +26,10 @@ func (a *app) handleLoginMySQL(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "email is required")
 		return
 	}
+	if !a.logins.allow(r.RemoteAddr, email, a.cfg.serverOptions, time.Now()) {
+		writeError(w, http.StatusTooManyRequests, "too many login attempts; try again later")
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
 	account, found, err := mysqlAccountByEmail(ctx, a.db, email)

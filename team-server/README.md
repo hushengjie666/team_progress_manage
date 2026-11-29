@@ -59,6 +59,24 @@ Windows 部署包包含：
 - `server\migrations\`：与程序内嵌内容一致的版本化 SQL。
 - `server\DATABASE-OPERATIONS.md` 和数据库运维批处理：升级、备份、回退和恢复入口。
 
+## 探活与并发配置
+
+监控探针可访问 `GET /health?probe=1`。MySQL 可达时返回 HTTP 200，断开时返回 503。团队后台诊断继续使用 `GET /health`，其中 `storage` 表计数在单个进程内缓存 15 秒。
+
+| JSON 配置项 | 环境变量（优先于文件） | 默认值 |
+| --- | --- | --- |
+| `mysql_max_open_conns` | `TM_BACKEND_MYSQL_MAX_OPEN_CONNS` | 25，迁移执行至少需要 2 个连接 |
+| `mysql_max_idle_conns` | `TM_BACKEND_MYSQL_MAX_IDLE_CONNS` | 10 |
+| `mysql_conn_max_idle_seconds` | `TM_BACKEND_MYSQL_CONN_MAX_IDLE_SECONDS` | 300 秒 |
+| `login_window_seconds` | `TM_BACKEND_LOGIN_WINDOW_SECONDS` | 60 秒 |
+| `login_ip_limit` | `TM_BACKEND_LOGIN_IP_LIMIT` | 每个客户端 IP 每窗口 120 次 |
+| `login_account_limit` | `TM_BACKEND_LOGIN_ACCOUNT_LIMIT` | 每个登录账号每窗口 30 次 |
+| `allowed_origins` | `TM_BACKEND_ALLOWED_ORIGINS` | 空列表，兼容现有客户端 |
+
+登录额度按进程统计进入凭据校验的请求，各维度设为 0 可独立关闭。超限返回 HTTP 429，窗口结束后恢复。IP 取自直接连接，经过反向代理的请求共享代理的 IP 额度。
+
+HTTP 和 WebSocket 共用 Origin 白名单。配置文件接受来源字符串数组，环境变量接受逗号分隔的来源。浏览器来源须与配置值（含协议、主机及端口）完全一致。未携带 Origin 的原生客户端和探针可以直接访问。
+
 ## API
 
 - `GET /health`

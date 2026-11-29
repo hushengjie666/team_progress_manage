@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"sort"
 )
 
 func scanBusinessRows(ctx context.Context, q sqlRunner, rows *sql.Rows) ([]businessRow, error) {
@@ -58,14 +59,43 @@ func businessLoadRows(ctx context.Context, q sqlRunner, workspaceID string) ([]b
 
 func businessLoadRowsByColumn(ctx context.Context, q sqlRunner, spec businessEntityTable, workspaceID string, column string, values []string) ([]businessRow, error) {
 	values = teamUniqueStrings(values)
-	if len(values) == 0 {
-		return nil, nil
+	if len(values) <= businessQueryBatch {
+		if len(values) == 0 {
+			return nil, nil
+		}
+		return businessLoadRowBatch(ctx, q, spec, workspaceID, column, values)
 	}
-	args := make([]any, 0, len(values)+1)
-	args = append(args, workspaceID)
+	result := []businessRow{}
+	seen := map[string]bool{}
+	for start := 0; start < len(values); start += businessQueryBatch {
+		items, err := businessLoadRowBatch(ctx, q, spec, workspaceID, column, values[start:min(start+businessQueryBatch, len(values))])
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range items {
+			if !seen[row.ID] {
+				result = append(result, row)
+				seen[row.ID] = true
+			}
+		}
+	}
+	sort.SliceStable(result, func(i, j int) bool { return result[i].UpdatedAt < result[j].UpdatedAt })
+	return result, nil
+}
+
+const businessQueryBatch = 200
+
+func workspaceQueryArgs(workspaceID string, values []string) []any {
+	args := make([]any, 1, len(values)+1)
+	args[0] = workspaceID
 	for _, value := range values {
 		args = append(args, value)
 	}
+	return args
+}
+
+func businessLoadRowBatch(ctx context.Context, q sqlRunner, spec businessEntityTable, workspaceID, column string, values []string) ([]businessRow, error) {
+	args := workspaceQueryArgs(workspaceID, values)
 	query := fmt.Sprintf(
 		`SELECT workspace_id, '%s' AS entity, id, account_id, updated_at, %s
 		 FROM %s WHERE workspace_id = ? AND %s IN (%s) ORDER BY updated_at ASC`,
@@ -81,47 +111,6 @@ func businessLoadRowsByColumn(ctx context.Context, q sqlRunner, spec businessEnt
 	}
 	defer rows.Close()
 	return scanBusinessRows(ctx, q, rows)
-}
-
-func businessLoadDailyPlanRowsForProjects(ctx context.Context, q sqlRunner, workspaceID string, taskIDs []string, accountID string) ([]businessRow, error) {
-	taskIDs = teamUniqueStrings(taskIDs)
-	taskIDSet := map[string]bool{}
-	for _, taskID := range taskIDs {
-		taskIDSet[taskID] = true
-	}
-	dailyPlanSpec, _ := businessTableForEntity("daily_plan")
-	query := fmt.Sprintf(
-		`SELECT workspace_id, '%s' AS entity, id, account_id, updated_at, %s
-		 FROM %s WHERE workspace_id = ? ORDER BY updated_at ASC`,
-		dailyPlanSpec.entity,
-		businessCorePayloadSQL(dailyPlanSpec.entity, ""),
-		dailyPlanSpec.table,
-	)
-	rows, err := q.QueryContext(ctx, query, workspaceID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items, err := scanBusinessRows(ctx, q, rows)
-	if err != nil {
-		return nil, err
-	}
-	result := []businessRow{}
-	seen := map[string]bool{}
-	for _, row := range items {
-		include := row.AccountID == accountID
-		for _, taskID := range businessReferencedTaskIDs(row) {
-			if taskIDSet[taskID] {
-				include = true
-				break
-			}
-		}
-		if include && !seen[businessRowKey(row)] {
-			result = append(result, row)
-			seen[businessRowKey(row)] = true
-		}
-	}
-	return result, nil
 }
 
 func businessLoadRowsForProjects(ctx context.Context, q sqlRunner, workspaceID string, projectIDs []string, accountID string) ([]businessRow, error) {

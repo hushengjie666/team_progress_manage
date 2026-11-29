@@ -11,6 +11,7 @@ import (
 )
 
 type config struct {
+	serverOptions
 	addr              string
 	mysqlDSN          string
 	username          string
@@ -23,6 +24,7 @@ type config struct {
 }
 
 type fileConfig struct {
+	serverOptions
 	Addr                       string `json:"addr"`
 	MySQLDSN                   string `json:"mysql_dsn"`
 	Username                   string `json:"username"`
@@ -46,6 +48,7 @@ type cliInvocation struct {
 
 func defaultConfig() config {
 	cfg := config{
+		serverOptions:     defaultServerOptions(),
 		addr:              "127.0.0.1:8787",
 		username:          "admin",
 		password:          "hu626699",
@@ -99,6 +102,9 @@ func parseInvocation(args []string) (cliInvocation, error) {
 		}
 	}
 	applyEnv(&cfg)
+	if err := cfg.applyEnvironment(); err != nil {
+		return cliInvocation{}, err
+	}
 	provided := map[string]bool{}
 	fs.Visit(func(flag *flag.Flag) {
 		provided[flag.Name] = true
@@ -154,10 +160,11 @@ func applyConfigFile(cfg *config, path string) error {
 	if err != nil {
 		return err
 	}
-	var file fileConfig
+	file := fileConfig{serverOptions: cfg.serverOptions}
 	if err := json.Unmarshal(bytes, &file); err != nil {
 		return err
 	}
+	cfg.serverOptions = file.serverOptions
 	if strings.TrimSpace(file.Addr) != "" {
 		cfg.addr = strings.TrimSpace(file.Addr)
 	}

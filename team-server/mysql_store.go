@@ -25,7 +25,7 @@ func openMySQLStore(dsn string) (*sql.DB, error) {
 }
 
 func openMySQLStoreWithConfig(cfg config) (*sql.DB, error) {
-	db, err := openMySQLDB(cfg.mysqlDSN)
+	db, err := openConfiguredMySQLDB(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -43,6 +43,13 @@ func openMySQLStoreWithConfig(cfg config) (*sql.DB, error) {
 }
 
 func openMySQLDB(dsn string) (*sql.DB, error) {
+	cfg := defaultConfig()
+	cfg.mysqlDSN = dsn
+	return openConfiguredMySQLDB(cfg)
+}
+
+func openConfiguredMySQLDB(cfg config) (*sql.DB, error) {
+	dsn := cfg.mysqlDSN
 	if dsn == "" {
 		return nil, errors.New("mysql_dsn is required")
 	}
@@ -53,8 +60,9 @@ func openMySQLDB(dsn string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	db.SetMaxOpenConns(5)
-	db.SetMaxIdleConns(2)
+	db.SetMaxOpenConns(cfg.MySQLMaxOpen)
+	db.SetMaxIdleConns(cfg.MySQLMaxIdle)
+	db.SetConnMaxIdleTime(time.Duration(cfg.MySQLIdleSeconds) * time.Second)
 	db.SetConnMaxLifetime(30 * time.Minute)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
