@@ -136,6 +136,7 @@ test("settles an expired focus timer without blanking the app when a task has no
   page.on("pageerror", (error) => errors.push(error.message));
 
   await openApp(page, state);
+  await page.getByRole("dialog", { name: "专注完成" }).getByRole("button", { name: "知道了" }).click();
   await expect(page.getByRole("navigation", { name: "页面导航", exact: true })).toBeVisible();
   await page.getByLabel("页面导航").getByRole("button", { name: "开始工作" }).click();
   await expect(page.locator(".timer-face")).toContainText("短休息");
@@ -329,6 +330,7 @@ test("prepares the next stage at full duration and waits for the user to start",
     } });
   });
   await opening;
+  await page.getByRole("dialog", { name: "专注完成" }).getByRole("button", { name: "知道了" }).click();
   await page.getByLabel("页面导航").getByRole("button", { name: "开始工作" }).click();
 
   const timerFace = page.locator(".timer-face");

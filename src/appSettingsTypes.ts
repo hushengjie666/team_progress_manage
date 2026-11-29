@@ -18,6 +18,8 @@ export interface Settings {
   soundEnabled: boolean;
   whiteNoise: WhiteNoise;
   whiteNoiseVolume: number;
+  timerEndPopupEnabled: boolean;
+  timerEndDesktopWindowEnabled: boolean;
   timerEndSound: TimerEndSound;
   timerEndSoundVolume: number;
   timerEndSoundRepeats: number;

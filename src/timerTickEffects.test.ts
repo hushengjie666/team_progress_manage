@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { initialFilters, startTimerInState } from "./appModel";
+import { endSessionInState, initialFilters, startTimerInState } from "./appModel";
 import { initialProjectTaskFilters } from "./projectDetail";
 import { useAppViewModelHooks } from "./appViewModelHooks";
 import { useDebouncedStatePersistence } from "./appLifecyclePersistenceHooks";
@@ -184,8 +184,9 @@ it("settles once with the latest command after a callback change and foreground 
   const stateRef = { current: state };
   const setState = vi.fn();
   const old = vi.fn(), latest = vi.fn();
+  const onTimerExpired = vi.fn();
   const render = (runTeamCommand: typeof old) => harness.render(() =>
-    useRunningTimerInterval({ state, stateRef, setState, setToast, runTeamCommand }));
+    useRunningTimerInterval({ state, stateRef, setState, setToast, runTeamCommand, onTimerExpired }));
   render(old);
   render(latest);
   stateRef.current = { ...state, activeTimer: { ...state.activeTimer!, plannedEndAt: new Date(0).toISOString() } };
@@ -218,4 +219,20 @@ it("resumes reminders after compatibility recovers and marks the task once with 
   vi.advanceTimersByTime(30_000);
   expect(old).not.toHaveBeenCalled();
   expect(latest).toHaveBeenCalledOnce();
+});
+
+it.each(["aborted", "completed", "disabled"] as const)("suppresses the reminder after %s", outcome => {
+  const state = runningState();
+  state.settings.timerEndPopupEnabled = outcome !== "disabled";
+  const stateRef = { current: state };
+  const onTimerExpired = vi.fn();
+  harness.render(() => useRunningTimerInterval({ state, stateRef, setState: vi.fn(), setToast, runTeamCommand: vi.fn(), onTimerExpired }));
+  if (outcome === "disabled") {
+    stateRef.current = { ...state, activeTimer: { ...state.activeTimer!, plannedEndAt: new Date(0).toISOString() } };
+  } else {
+    stateRef.current = endSessionInState(state, outcome);
+  }
+  window.dispatchEvent(new Event("focus"));
+  vi.advanceTimersByTime(1000);
+  expect(onTimerExpired).not.toHaveBeenCalled();
 });

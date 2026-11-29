@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { ReminderHost } from "../petReminder/ReminderHost";
 import type { AppState } from "../types";
 import { condition, type PetAction } from "./model";
 import { PetStore } from "./store";
@@ -79,9 +80,11 @@ export function FocusPet({ app, visible }: { app: AppState; visible: boolean }) 
     const id = window.setTimeout(() => setCoinFlash(false), 1300);
     return () => { clearTimeout(id); setCoinFlash(false); };
   }, [state]);
-  if (!visible) return null;
   const { fullness, dead } = condition(state, time);
   const mood: Mood = dead ? "dead" : fullness === 0 ? "crisis" : at - fedAt < 3000 ? "eating" :
     app.activeTimer?.mode === "focus" && app.activeTimer.isRunning ? "focus" : fullness < 50 ? "hungry" : "happy";
-  return <PetWidget {...{ state, time, mood, busy, send, warning, coinFlash }}/>;
+  return <>
+    <ReminderHost pet={state} independent={app.settings.timerEndDesktopWindowEnabled !== false}/>
+    {visible && <PetWidget {...{ state, time, mood, busy, send, warning, coinFlash }}/>}
+  </>;
 }

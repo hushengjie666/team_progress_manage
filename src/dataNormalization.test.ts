@@ -142,6 +142,8 @@ describe("current app state payload", () => {
   it("fills new settings defaults for existing runtime caches", () => {
     const state = createInitialState();
     const {
+      timerEndPopupEnabled: _popup,
+      timerEndDesktopWindowEnabled: _desktop,
       timerEndSoundRepeats: _timerEndSoundRepeats,
       timerEndSoundVolume: _timerEndSoundVolume,
       ...settings
@@ -159,6 +161,8 @@ describe("current app state payload", () => {
       updatedAt: state.updatedAt,
     });
 
+    expect(parsed.settings.timerEndPopupEnabled).toBe(true);
+    expect(parsed.settings.timerEndDesktopWindowEnabled).toBe(true);
     expect(parsed.settings.timerEndSoundRepeats).toBe(1);
     expect(parsed.settings.timerEndSoundVolume).toBe(100);
   });

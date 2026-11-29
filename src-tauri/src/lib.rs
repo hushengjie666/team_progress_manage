@@ -2,6 +2,8 @@ use tauri::Manager;
 
 #[cfg(desktop)]
 mod desktop_timer_tray;
+#[cfg(desktop)]
+mod pet_reminder_window;
 #[cfg(target_os = "macos")]
 mod timer_sound;
 
@@ -174,7 +176,15 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             restore_main_window_command,
             play_timer_sound_command,
-            sync_desktop_timer_status_command
+            sync_desktop_timer_status_command,
+            #[cfg(desktop)]
+            pet_reminder_window::show_pet_reminder,
+            #[cfg(desktop)]
+            pet_reminder_window::read_pet_reminder,
+            #[cfg(desktop)]
+            pet_reminder_window::close_pet_reminder,
+            #[cfg(desktop)]
+            pet_reminder_window::act_on_pet_reminder
         ])
         .setup(|app| {
             if cfg!(debug_assertions) && std::env::var_os("WDIO_EMBEDDED_SERVER").is_none() {
@@ -191,7 +201,10 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             configure_macos_minimize_button(app.handle());
             #[cfg(desktop)]
-            desktop_timer_tray::setup(app)?;
+            {
+                app.manage(pet_reminder_window::ReminderState::default());
+                desktop_timer_tray::setup(app)?;
+            }
             Ok(())
         })
         .build(context)
@@ -211,6 +224,10 @@ pub fn run() {
         }
 
         if let tauri::RunEvent::WindowEvent { label, event, .. } = &event {
+            #[cfg(desktop)]
+            if label == pet_reminder_window::LABEL && matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                pet_reminder_window::notify_native_close(app);
+            }
             hide_main_window_on_close(app, label, event);
         }
     });

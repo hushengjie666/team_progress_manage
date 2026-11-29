@@ -39,8 +39,10 @@ export function useRunningTimerInterval({
   setState,
   setToast,
   runTeamCommand,
-}: Pick<AppLifecycleHooksOptions, "state" | "stateRef" | "setState" | "setToast" | "runTeamCommand">) {
+  onTimerExpired,
+}: Pick<AppLifecycleHooksOptions, "state" | "stateRef" | "setState" | "setToast" | "runTeamCommand" | "onTimerExpired">) {
   const commandRef = useLatestTeamCommand(runTeamCommand);
+  const remindedSessions = useRef(new Set<string>());
   useEffect(() => {
     const active = state?.activeTimer;
     if (!active || (!active.isRunning && active.pendingSettlement !== "pending")) return;
@@ -65,6 +67,10 @@ export function useRunningTimerInterval({
       const title = `${modeLabel[timer.mode]}已结束`;
       const nextMode = next.activeTimer?.mode;
       setToast(nextMode ? `${title}，${modeLabel[nextMode]}已准备` : title);
+      if (!remindedSessions.current.has(timer.sessionId)) {
+        remindedSessions.current.add(timer.sessionId);
+        if (current.settings.timerEndPopupEnabled !== false) onTimerExpired(timer, next);
+      }
       announceTimerEndForRuntime(current.settings, timer, title);
       if (timer.workSessionId) {
         const session = current.workSessions.find((item) => item.id === timer.workSessionId);
@@ -105,7 +111,7 @@ export function useRunningTimerInterval({
       window.removeEventListener("pageshow", refresh);
     };
   }, [
-    stateRef, setState, setToast, commandRef,
+    stateRef, setState, setToast, commandRef, onTimerExpired,
     state?.activeTimer?.sessionId,
     state?.activeTimer?.isRunning,
     state?.activeTimer?.pendingSettlement,

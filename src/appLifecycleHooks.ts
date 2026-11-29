@@ -30,6 +30,7 @@ export function useAppLifecycleHooks({
   stopNoiseRef,
   reminderSentRef,
   runTeamCommand,
+  onTimerExpired,
   setState,
   setToast,
   setToastVisible,
@@ -53,7 +54,7 @@ export function useAppLifecycleHooks({
   useDebouncedStatePersistence({ state, loaded, setToast });
   useTeamBusinessRefresh({ state, loaded, stateRef, setState });
   usePageLifecycleStateFlush({ stateRef });
-  useRunningTimerInterval({ state, stateRef, setState, setToast, runTeamCommand });
+  useRunningTimerInterval({ state, stateRef, setState, setToast, runTeamCommand, onTimerExpired });
   useTimerRuntimeEffects({ state, stopNoiseRef });
   useTaskReminderInterval({ state, stateRef, reminderSentRef, runTeamCommand });
 }

@@ -28,8 +28,8 @@ const ears: Record<Species, ReactNode> = {
 
 export type Mood = "happy" | "focus" | "hungry" | "crisis" | "dead" | "eating";
 
-export function PetPortrait({ animal, mood, wearing = {} }: {
-  animal: Species; mood: Mood; wearing?: Partial<Record<Slot, Outfit>>;
+export function PetPortrait({ animal, mood, dance, wearing = {} }: {
+  animal: Species; mood: Mood; dance?: "celebrate" | "wake"; wearing?: Partial<Record<Slot, Outfit>>;
 }) {
   const bird = animal === "penguin";
   const fur = bird ? "#436473" : animal === "cat" ? "#edaa6e" : "#ce8c55";
@@ -45,6 +45,8 @@ export function PetPortrait({ animal, mood, wearing = {} }: {
       <path fill={fur} d="M30 56q-9 8-12 21 1 5 9 0-4 17 21 16 25 0 22-17 9 8 9 0-3-14-13-20Z"/>
       <ellipse fill="#fff2d9" cx="48" cy="76" rx="15" ry="13" stroke="none"/>
       {layer("body")}
+      {dance === "wake" && <path className="reminder-paw" fill={fur} d="M67 67q7-4 10-13 2-5 6-2 5 7-7 23"/>}
+      <g className="pet-head">
       {ears[animal]}
       <path fill={fur} d="M18 43q0-24 30-24t31 24q3 22-30 24-33-1-31-24Z"/>
       {bird ? <path fill="#fff7e5" stroke="none" d="M25 47q-1-18 13-17 8 1 10 10 4-12 14-10 14 4 10 21-4 14-24 13-21 0-23-17Z"/> :
@@ -53,7 +55,7 @@ export function PetPortrait({ animal, mood, wearing = {} }: {
       {animal === "shiba" && <g fill="#ffe6c5" stroke="none"><ellipse cx="34" cy="37" rx="4" ry="2"/><ellipse cx="62" cy="37" rx="4" ry="2"/></g>}
       <g fill="none" stroke="#453e38" strokeWidth="2.6">
         {mood === "dead" ? <path d="M31 44q4 5 8 0m18 0q4 5 8 0"/> :
-          mood === "eating" ? <path d="M31 46q4-7 8 0m18 0q4-7 8 0"/> :
+          mood === "eating" || dance ? <path d="M31 46q4-7 8 0m18 0q4-7 8 0"/> :
           mood === "focus" ? <path d="m32 44 7 1m18 0 7-1"/> :
           <g className="pet-eyes" fill="#453e38"><ellipse cx="35" cy="44" rx="1.5" ry={mood === "crisis" ? 1 : 2.2}/><ellipse cx="61" cy="44" rx="1.5" ry={mood === "crisis" ? 1 : 2.2}/></g>}
         {(mood === "hungry" || mood === "crisis") && <path d="m31 39 6-2m22 0 6 2"/>}
@@ -61,7 +63,7 @@ export function PetPortrait({ animal, mood, wearing = {} }: {
       <g fill="#e99883" opacity=".62" stroke="none"><ellipse cx="29" cy="51" rx="5" ry="2"/><ellipse cx="67" cy="51" rx="5" ry="2"/></g>
       {bird ? <path fill="#efb457" d="m43 50 5-3 6 3-6 5Z"/> :
         <g><path fill="#5a463b" d="m44 48 8 0-4 4Z"/><path fill="none" d={mood === "crisis" ? "M44 56q4-4 8 0" : "M48 52q-1 6-6 2m6-2q1 6 6 2"}/></g>}
-      {layer("head")}{layer("charm")}
+      {layer("head")}</g>{layer("charm")}
     </g>
   </svg>;
 }

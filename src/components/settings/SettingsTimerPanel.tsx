@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { TimerReminderContext } from "../../petReminder/useTimerReminder";
+import { useContext, useEffect, useRef, useState } from "react";
 import { AlarmClock, Bell, Minus, Plus, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { normalizeTimerSoundRepeats, normalizeTimerSoundVolume, playTimerSound, startWhiteNoise } from "../../notifications";
 import type { Settings } from "../../types";
@@ -51,6 +52,7 @@ export function SettingsTimerPanel({
 }) {
   const stopWhiteNoisePreviewRef = useRef<(() => void) | null>(null);
   const [whiteNoisePreviewing, setWhiteNoisePreviewing] = useState(false);
+  const reminder = useContext(TimerReminderContext);
   const showDevTimerSpeed = import.meta.env.DEV;
 
   const stopWhiteNoisePreview = () => {
@@ -124,6 +126,22 @@ export function SettingsTimerPanel({
             长休间隔
             <input type="number" min="2" max="8" value={settings.longBreakEvery} onChange={(event) => updateSettings("longBreakEvery", Number(event.target.value))} />
           </label>
+        </div>
+        <div className="notification-grid">
+          <label className="inline-toggle">
+            <input type="checkbox" checked={settings.timerEndPopupEnabled !== false}
+              onChange={event => updateSettings("timerEndPopupEnabled", event.target.checked)} />
+            倒计时结束宠物提醒弹窗
+          </label>
+          <label className="inline-toggle">
+            <input type="checkbox" disabled={settings.timerEndPopupEnabled === false}
+              checked={settings.timerEndDesktopWindowEnabled !== false}
+              onChange={event => updateSettings("timerEndDesktopWindowEnabled", event.target.checked)} />
+            独立宠物桌面弹窗
+          </label>
+          <button type="button" className="secondary-button" onClick={() => reminder?.preview()}>
+            <Sparkles size={16} />预览宠物弹窗
+          </button>
         </div>
         <div className="notification-grid">
           <label className="inline-toggle">
