@@ -1,0 +1,66 @@
+{
+  "approval_comment_id": 7251395135,
+  "archive_complete": false,
+  "artifacts": [
+    {
+      "path": "artifacts/browser-artifacts/focus-white-noise-desktop--7e6ef-le-the-focus-clock-advances-desktop/desktop-focus-noise.png",
+      "redacted": false,
+      "sha256": "a0acfd5197002998f6ed3304b6bbf2580089ded3199de86ad7d0dcaf517a783f",
+      "size": 308347,
+      "source_path": ".cache/browser-artifacts/focus-white-noise-desktop--7e6ef-le-the-focus-clock-advances-desktop/desktop-focus-noise.png"
+    },
+    {
+      "path": "artifacts/browser-artifacts/focus-white-noise-mobile-k-2da12-le-the-focus-clock-advances-desktop/mobile-focus-noise.png",
+      "redacted": false,
+      "sha256": "2a855d7cf5e7b1e226af7a393847bd542056924a616783d546e7a91e3dfdc750",
+      "size": 139027,
+      "source_path": ".cache/browser-artifacts/focus-white-noise-mobile-k-2da12-le-the-focus-clock-advances-desktop/mobile-focus-noise.png"
+    }
+  ],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "400985c44828504a3d192df1322ba8a54438d397e24377db61919e2fc25ff4d5",
+      "size": 8527
+    },
+    "artifacts/browser-artifacts/focus-white-noise-desktop--7e6ef-le-the-focus-clock-advances-desktop/desktop-focus-noise.png": {
+      "sha256": "a0acfd5197002998f6ed3304b6bbf2580089ded3199de86ad7d0dcaf517a783f",
+      "size": 308347
+    },
+    "artifacts/browser-artifacts/focus-white-noise-mobile-k-2da12-le-the-focus-clock-advances-desktop/mobile-focus-noise.png": {
+      "sha256": "2a855d7cf5e7b1e226af7a393847bd542056924a616783d546e7a91e3dfdc750",
+      "size": 139027
+    },
+    "checkpoint.json": {
+      "sha256": "acb21ea00aa723a7401cb5079479a82cab93fb1a1abae7f6b08a8a64fd0475d9",
+      "size": 5333
+    },
+    "context.json": {
+      "sha256": "2c8d50448cb847f8ea16ccf79fe6aa31f1effd9e9ff4f96d7ba46c798fe6f08f",
+      "size": 1074
+    },
+    "handoff.json": {
+      "sha256": "78cdb24fedd171de80ae4955d79db205d2df0f41aa8edc4f58104d4f1a2c2ef8",
+      "size": 5228
+    },
+    "input.json": {
+      "sha256": "f5b3c0a2f5a99de8454aa0df873f17e5e2257f0e29bf9d51d4e575ec076225bc",
+      "size": 995
+    }
+  },
+  "head_sha": "6aad7b2d19a792456a028498ffbab629db894cbc",
+  "issue_number": 41,
+  "omitted": [
+    {
+      "path": ".cache/business-report.json",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-11-29T05:56:39+00:00",
+  "revision": 1,
+  "run_id": "7251399894-1541d740e8f4",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "400985c44828504a3d192df1322ba8a54438d397e24377db61919e2fc25ff4d5",
+  "start_comment_id": 7251399894,
+  "status": "ready_for_review"
+}

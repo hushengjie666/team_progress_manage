@@ -1,0 +1,72 @@
+{
+  "status": "ready_for_review",
+  "summary": "白噪音按专注运行状态、音色、音量和声音开关控制。纯倒计时保持音源、工作台与项目详情派生结果以及两组 App runtime 的引用稳定。计时结算和提醒会使用最新命令，后台兼容性恢复后提醒恢复。250ms 防抖按 v5 缓存内容触发，页面隐藏和离开仍强制保存。标题、托盘及原生同步继续接收完整计时状态。新增 hook 回归测试及桌面/手机白噪音业务用例。",
+  "tests": "与 CI 相同 Node 主版本 24（本轮 24.22.3）。.cache/browser-python/bin/python .agent-run/browser_probe.py --check-only 退出 2，提示 native_browser_approval_required；获批后执行隔离 smoke 退出 0，两视口点击和截图通过。npm test -- timerTickEffects.test.ts appLifecycleTimerHooks.test.ts timerRuntime.test.ts 最终退出 0（16/16）；npm run typecheck:test、npm run typecheck:unused、npm run audit:health、npm run verify:fast、git diff --check 均退出 0。97 个 Vitest 文件、410 项测试通过，生产构建成功。项目 Playwright 1.59.1 / Chromium headless shell 1217，npm run test:e2e -- --config=.cache/playwright.config.ts 最终退出 0（106 通过、2 条 WebKit 项目限定用例跳过、0 失败）。两视口实测调换音色、提高音量、连续三次标题倒计时期间音源和 localStorage 写入计数不变、切休息、暂停/继续及作废。真实预览 http://127.0.0.1:52040/focus 双视口免登录、启动/暂停/继续与请求同源性通过。完整命令、证据和前序失败见附加字段。",
+  "risks": "自动化验证真实 Web Audio 节点启停，实际扬声器听感留给人工检查。移动端按任务使用 Chromium，仓库限定 mobile-pro-webkit 的横屏和 200% 文字用例跳过。本轮为 Web 前端验证，未运行原生桌面/iOS 包或真实托盘。本地健康审计与 Vite 构建报告既有文件长度和产物大小提示。宿主发布本分支草稿 PR 后按实际提交 SHA 核对远端 CI。",
+  "local_tests_passed": true,
+  "browser_smoke": {
+    "status": "passed",
+    "command": "PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py",
+    "exit_code": 0,
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".agent-run/browser-smoke/result.json",
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ]
+  },
+  "browser_tests": {
+    "scope": "business_acceptance",
+    "status": "passed",
+    "command": "PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --run .cache/browser-python/bin/python .cache/e2e.py",
+    "project_command": "npm run test:e2e -- --config=.cache/playwright.config.ts",
+    "exit_code": 0,
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".cache/browser-artifacts/focus-white-noise-desktop--7e6ef-le-the-focus-clock-advances-desktop/desktop-focus-noise.png",
+      ".cache/browser-artifacts/focus-white-noise-mobile-k-2da12-le-the-focus-clock-advances-desktop/mobile-focus-noise.png",
+      ".cache/business-report.json"
+    ]
+  },
+  "acceptance_entry": {
+    "kind": "preview",
+    "checks": [
+      "点击「开始工作」，听预设雨声至少五秒，观察倒计时并试听暂停、继续时的声音变化。",
+      "计时期间进入「管理中心 → 计时偏好」，切换白噪音类型并调整音量，听设置是否立即生效。"
+    ]
+  },
+  "preview_verification": {
+    "url": "http://127.0.0.1:52040/focus",
+    "session_mode": "isolated_sample",
+    "command": "PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --run .cache/browser-python/bin/python .cache/check-preview.py http://127.0.0.1:52040/focus",
+    "exit_code": 0,
+    "artifacts": [
+      ".cache/review-checks/desktop.png",
+      ".cache/review-checks/mobile.png"
+    ]
+  },
+  "prior_results": [
+    "首次定向 Vitest 退出 1，测试 window.location 缺失；补齐模拟浏览器属性并按常量使用过滤器后通过。",
+    "附加测试类型检查初次退出 2，TS2741 提示样例账号缺 workspaceId；补齐后退出 0。",
+    "首次完整 E2E 的项目命令退出 1，探针退出 2；104 通过，新增双视口用例的 getByLabel 精确匹配超时。按 trace 改用实际 combobox 可访问名称，并用 --retry-after-fix 复跑成功。最终源码重新全跑通过。首轮记录 .cache/first-business-run/business-report.json。"
+  ],
+  "frontend_log": ".cache/final-frontend.log",
+  "changed_files": [
+    "src/App.tsx",
+    "src/appLifecyclePersistenceHooks.ts",
+    "src/appLifecycleTimerHooks.test.ts",
+    "src/appLifecycleTimerHooks.ts",
+    "src/appProjectDetailViewModelHooks.ts",
+    "src/appRootRuntimes.ts",
+    "src/appWorkspaceViewModelHooks.ts",
+    "src/storage.ts",
+    "src/timerRuntime.ts",
+    "tests/e2e/support/constants.ts",
+    "src/timerTickEffects.test.ts",
+    "tests/e2e/focus-white-noise.spec.ts"
+  ],
+  "stage": "verified",
+  "resume_point": "由宿主发布草稿 PR 并续期已核验的 /focus 预览"
+}
