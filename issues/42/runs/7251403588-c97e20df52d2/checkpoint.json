@@ -1,0 +1,9 @@
+{
+  "status": "blocked",
+  "stage": "结束前核验",
+  "command": "核对 .cache/final-race.log；关闭 GH-42 MySQL；原子写 handoff.json",
+  "summary": "最终 verify:backend 退出 0（80.603s）；桌面/手机业务各通过 1 项，已核对业务截图。主机/Windows、Go 1.22.12 构建及审计均通过。",
+  "tests": "等待含新覆盖的最终全量竞态结束，再关闭隔离数据库并核对工作树。",
+  "risks": "如中断，从当前阶段恢复：核对 .cache/final-race.log；关闭 GH-42 MySQL；原子写 handoff.json",
+  "local_tests_passed": false
+}

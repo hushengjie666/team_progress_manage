@@ -1,0 +1,61 @@
+{
+  "approval_comment_id": 7251397745,
+  "archive_complete": true,
+  "artifacts": [
+    {
+      "path": "artifacts/browser-artifacts/desktop.png",
+      "redacted": false,
+      "sha256": "11720bfa28d4d47dee365b0ca856ea65582465cf543082cdf479872da2d26a57",
+      "size": 134044,
+      "source_path": ".cache/browser-artifacts/desktop.png"
+    },
+    {
+      "path": "artifacts/browser-artifacts/mobile.png",
+      "redacted": false,
+      "sha256": "4d378104c444312081bd2e4e041fd4902aaeb9713520ac210f1a1c958f60f669",
+      "size": 71549,
+      "source_path": ".cache/browser-artifacts/mobile.png"
+    }
+  ],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "8305eca33232c3e9fd8ad8e7260fdf1223c3b8e6cb05a221579483b677736807",
+      "size": 10089
+    },
+    "artifacts/browser-artifacts/desktop.png": {
+      "sha256": "11720bfa28d4d47dee365b0ca856ea65582465cf543082cdf479872da2d26a57",
+      "size": 134044
+    },
+    "artifacts/browser-artifacts/mobile.png": {
+      "sha256": "4d378104c444312081bd2e4e041fd4902aaeb9713520ac210f1a1c958f60f669",
+      "size": 71549
+    },
+    "checkpoint.json": {
+      "sha256": "a2769591a65cca4f1e22caba5a66b389ac6f69a715e3da9330da72417bbc2819",
+      "size": 589
+    },
+    "context.json": {
+      "sha256": "0234ce6b3f3b777f5400bb11bbf2ee02d8f526575f849ac8ae07ffedf00dc1a9",
+      "size": 1074
+    },
+    "handoff.json": {
+      "sha256": "72dffb4278d5407edf8806e438bf0dd48033ff9dc733612d52d2c411e9a9e8ea",
+      "size": 3403
+    },
+    "input.json": {
+      "sha256": "4ba23747b4a943a64ee08aa5860d22bdbb602f828133e910e4197a5cdc52c6de",
+      "size": 995
+    }
+  },
+  "head_sha": "74d3ae31ba34f098e1884bbdddca8238b6eae6e0",
+  "issue_number": 42,
+  "omitted": [],
+  "recorded_at": "2026-11-29T05:57:58+00:00",
+  "revision": 1,
+  "run_id": "7251403588-c97e20df52d2",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "8305eca33232c3e9fd8ad8e7260fdf1223c3b8e6cb05a221579483b677736807",
+  "start_comment_id": 7251403588,
+  "status": "ready_for_review"
+}

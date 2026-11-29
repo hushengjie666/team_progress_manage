@@ -1,0 +1,26 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "核对 36 个连接、3 种权限对应的增量、删除前镜像和私有设置预期。",
+      "核对下一次广播会重新查询撤权状态，以及跨批任务映射保持 MySQL 的 ID 匹配语义。"
+    ],
+    "kind": "file",
+    "path": "team-server/realtime_visibility_test.go"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/browser-artifacts/desktop.png",
+      ".cache/browser-artifacts/mobile.png"
+    ],
+    "command": "source .cache/env.sh && .cache/browser-env/bin/python .agent-run/browser_probe.py --retry-after-fix \"等待业务 WebSocket 返回 101 后再提交偏好更新\" --run .cache/browser-env/bin/python .cache/browser-acceptance/run.py",
+    "desktop": "passed",
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "local_tests_passed": true,
+  "risks": "Windows amd64 已交叉编译，未在 Windows Server 2008 实机运行。反向代理后的客户端共享直接连接 IP 的限流额度。真实生产规模的吞吐与延迟未压测。由宿主在发布本分支草稿 PR 后核对新提交 SHA 上的 GitHub CI。CI、本地 Action 与 Git 配置均无变更。",
+  "status": "ready_for_review",
+  "summary": "GH-42 的仓库改动均在 team-server/。单次广播按账号复用过滤结果，按工作区复用权限及分批任务映射；私有设置、奖励状态和删除前镜像有回归覆盖。断连即时唤醒写协程。MySQL 默认池为 25/10、空闲 300 秒。默认健康响应保留字段并合并缓存 15 秒的计数；probe=1 只探测连接。增加登录 IP/账号额度、HTTP 连接参数及 HTTP/WebSocket 共用的可选来源白名单。日计划只加载候选行，相关 ID 查询每批最多 200 项。包含配置示例、说明与 9 项新增测试。",
+  "tests": "环境：Node v24.22.3、CI 指定 Go 1.26.11、隔离 MySQL Community 8.4.8。使用 source .cache/env.sh 配置缓存、临时目录和工具链，.cache/with_mysql.py 注入独立动态端口的测试 DSN。首次 8 项定向 go test -race 退出 0；最终 python3 .cache/with_mysql.py npm run verify:backend 退出 0（ok  \ttimemanage-team\t80.603s）；python3 .cache/with_mysql.py go test -race ./... 退出 0（ok  \ttimemanage-team\t75.388s），包含补充的真实任务映射、空闲断连及 16 个并发连接覆盖。npm run backend:build、npm run backend:build:windows、cd team-server && GOTOOLCHAIN=go1.22.12 go build -o ../.cache/bin/backend-go122 . 均退出 0。npm run audit:health 首次因一处注释标记退出 1，修正后退出 0，扫描 766 个文件。git diff --check 退出 0。环境 smoke：.cache/probe-env/bin/python .agent-run/browser_probe.py --check-only 退出 2（native_browser_approval_required）；原生审批后 env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/browser-env/bin/python .agent-run/browser_probe.py 退出 0，桌面和手机点击截图见 .agent-run/browser-smoke/result.json。业务：首次手机通过，桌面等待增量超时（子命令 1，守卫 2）；测试增加握手 101 就绪断言后，同一完整流程两个视口均通过（子命令和守卫均为 0）。真实 UI 登录与任务导航、默认/轻量探活、设置 PATCH 与对应的本人 WebSocket 增量均有断言，详见 .cache/browser-business.log。"
+}
