@@ -1,0 +1,91 @@
+{
+  "approval_comment_id": 7253932134,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "9a30c84303099b789f99e3384e29702c073d1ba265f768e147426a913046195e",
+      "size": 10872
+    },
+    "checkpoint.json": {
+      "sha256": "85da891c9e313ffe628786b4c2639419319096e89d0c40bb28de49f536cbe0b2",
+      "size": 5708
+    },
+    "context.json": {
+      "sha256": "7d4e047034ba8cbfe746aec85e6f79bcbfc385619ebaa38aeca6a31963e3fb0f",
+      "size": 1079
+    },
+    "handoff.json": {
+      "sha256": "714462633eb1f74466328d70a58ba82bfb622da8d02b7d96202e960f11281c48",
+      "size": 5609
+    },
+    "input.json": {
+      "sha256": "0aef09ce8bf3314ab15bca9a8a913901b08ad81b4d90380f4fe3d23dc916bab8",
+      "size": 1000
+    }
+  },
+  "head_sha": "3cd275ae817d6c49112ca470de3e29cad40ca3d3",
+  "issue_number": 46,
+  "omitted": [
+    {
+      "path": ".cache/.cache/pet-tests-v2.json",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-desktop-adopts-e-66058-s-and-inherits-the-wardrobe-chrome/desktop-memorial.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-desktop-drops-ow-11afc-ted-gestures-in-both-scenes-chrome/desktop-house-try-on.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-0d7cb--and-inventory-rows-in-view-chrome/bag-1365x900.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-0d7cb--and-inventory-rows-in-view-chrome/shop-1365x900.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-3ba68--and-inventory-rows-in-view-chrome/bag-390x844.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-3ba68--and-inventory-rows-in-view-chrome/shop-390x844.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-7bd1e--and-inventory-rows-in-view-chrome/bag-1280x800.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-7bd1e--and-inventory-rows-in-view-chrome/shop-1280x800.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-fc060--and-inventory-rows-in-view-chrome/bag-1280x720.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-house-house-inve-fc060--and-inventory-rows-in-view-chrome/shop-1280x720.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-mobile-adopts-ea-7f1d3-s-and-inherits-the-wardrobe-chrome/mobile-memorial.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-v2/focus-pet-mobile-drops-own-9ee72-ted-gestures-in-both-scenes-chrome/mobile-house-try-on.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-11-29T09:50:34+00:00",
+  "revision": 2,
+  "run_id": "7253936094-0f7cce0d2a46",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "9a30c84303099b789f99e3384e29702c073d1ba265f768e147426a913046195e",
+  "start_comment_id": 7253936094,
+  "status": "ready_for_review"
+}

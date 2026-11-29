@@ -1,0 +1,62 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "打开背包，比较桌面双栏与手机上下布局中宠物、房间和道具卡片的大小与完整度。",
+      "切换至商店服饰并滚动、试穿，再从衣橱或背包拖道具给宠物，观察舞台、穿搭和投喂反馈。"
+    ],
+    "kind": "preview"
+  },
+  "browser_smoke": {
+    "artifacts": [
+      ".agent-run/browser-smoke/result.json",
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ],
+    "command": "source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py",
+    "exit_code": 0,
+    "status": "passed"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/browser-artifacts-v2/focus-pet-desktop-adopts-e-66058-s-and-inherits-the-wardrobe-chrome/desktop-memorial.png",
+      ".cache/browser-artifacts-v2/focus-pet-desktop-drops-ow-11afc-ted-gestures-in-both-scenes-chrome/desktop-house-try-on.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-0d7cb--and-inventory-rows-in-view-chrome/bag-1365x900.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-0d7cb--and-inventory-rows-in-view-chrome/shop-1365x900.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-3ba68--and-inventory-rows-in-view-chrome/bag-390x844.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-3ba68--and-inventory-rows-in-view-chrome/shop-390x844.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-7bd1e--and-inventory-rows-in-view-chrome/bag-1280x800.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-7bd1e--and-inventory-rows-in-view-chrome/shop-1280x800.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-fc060--and-inventory-rows-in-view-chrome/bag-1280x720.png",
+      ".cache/browser-artifacts-v2/focus-pet-house-house-inve-fc060--and-inventory-rows-in-view-chrome/shop-1280x720.png",
+      ".cache/browser-artifacts-v2/focus-pet-mobile-adopts-ea-7f1d3-s-and-inherits-the-wardrobe-chrome/mobile-memorial.png",
+      ".cache/browser-artifacts-v2/focus-pet-mobile-drops-own-9ee72-ted-gestures-in-both-scenes-chrome/mobile-house-try-on.png",
+      ".cache/.cache/pet-tests-v2.json"
+    ],
+    "command": "source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/pet-e2e.py",
+    "desktop": "passed",
+    "exit_code": 0,
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "changed_files": [
+    "src/focusPet/PetArtwork.tsx",
+    "src/focusPet/PetHouse.tsx",
+    "src/focusPet/PetWidget.tsx",
+    "src/focusPet/pet.css",
+    "src/focusPet/placement.test.ts",
+    "src/focusPet/placement.ts",
+    "tests/e2e/focus-pet-house.spec.ts",
+    "tests/e2e/focus-pet.spec.ts"
+  ],
+  "local_tests_passed": true,
+  "preview_artifacts": [
+    ".cache/v2-preview-desktop.png",
+    ".cache/v2-preview-mobile.png"
+  ],
+  "preview_url": "http://127.0.0.1:52560/review/pet-house",
+  "risks": "本轮浏览器覆盖 Chromium headless shell 桌面和模拟触控手机，未执行真机 iOS。构建有包体积提示，健康审计有行数提示，两项均成功。由宿主提交并推送 agent/issue-46 至原草稿 PR #47，按新 head SHA 核对远程 CI，并续期本轮 loopback 预览。",
+  "status": "ready_for_review",
+  "summary": "沿用 PR #47 原分支，按第 2 版重做小屋。单行顶栏收纳标题、余额、今日所得和关闭键。桌面弹窗实测 810×548，左侧绘本房间、约 143px 宠物、昵称和饱食度，右侧两列道具柜。窗框、吊灯和盆栽各自等比缩放。四件背包食物铺满两行，浏览较长列表时舞台固定。390×844 手机实测弹窗 370×692，宠物约 100px，首排两张完整可见。领养与纪念态按内容收紧宽度。更新了布局和横向拖放断言。",
+  "tests": "本轮基于 workspace Node v24.22.3、npm 11.11.0，与 .github/workflows/ci.yml 的 Node 24 对齐。项目未指定另一前端 Node 版本。本轮 initialization_paths 和 engineering_paths 均为空，无 CI 修改。编码前 source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --check-only 退出 2（native_browser_approval_required），原生审批后 source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py 退出 0。npm test -- src/focusPet/placement.test.ts 退出 0（7/7）。npm run verify:fast 退出 0（97 个文件、415 项测试通过，生产构建成功）。npm run typecheck:unused、npm run audit:health（769 个文件）、npm run typecheck:test 分别退出 0。source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/pet-e2e.py 执行 npm run test:e2e -- --config .cache/pet-playwright.config.ts focus-pet.spec.ts focus-pet-house.spec.ts 退出 0（13/13）。覆盖三种桌面视口及 390×844 手机的布局、卡片边界、列表滚动、横向拖放喂食/换装、试穿取消、四角零漂移/关闭归焦、快捷栏、领养/改名/纪念及账号同步。source .cache/node-env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/check-pet-preview.py 前台试运行退出 0。python3 .agent-run/review_preview.py start --route /review/pet-house -- .cache/toolchain/node_modules/.bin/node .cache/pet-preview-v2.mjs {bind} {port} 退出 0；对 http://127.0.0.1:52560/review/pet-house 运行同一 check-pet-preview.py 退出 0，两个视口直接进入样例背包，衣橱与服饰商店可切换。git diff --check 退出 0。"
+}
