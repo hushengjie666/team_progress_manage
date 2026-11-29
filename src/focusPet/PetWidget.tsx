@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { clampMiniTimerPosition } from "../components/focus/miniTimerPosition";
-import { placeDock, placeHouse, placePet, type Obstacle } from "./placement";
+import { houseSize, placeDock, placePet, type Obstacle } from "./placement";
 import { condition, type Position } from "./model";
 import { PetHouse, type PetHouseProps } from "./PetHouse";
 import { PetPortrait } from "./PetPortrait";
@@ -30,7 +30,6 @@ export function PetWidget(props: PetHouseProps & { warning: string; coinFlash: b
   const controls = useRef<Obstacle[]>([]);
   const [drag, setDrag] = useState<Position>();
   const [size, setSize] = useState({ width: 76, height: 96, vw: innerWidth, vh: innerHeight });
-  const [obstacles, setObstacles] = useState<Obstacle[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -41,7 +40,6 @@ export function PetWidget(props: PetHouseProps & { warning: string; coinFlash: b
       controls.current = Array.from(document.querySelectorAll(".topbar, .timer-controls, .mode-switcher, .focus-layout button"), area => area.getBoundingClientRect())
         .filter(rect => rect.width && rect.height && rect.bottom > 0 && rect.top < innerHeight);
       const orbit = document.querySelector(".focus-orbit")?.getBoundingClientRect();
-      setObstacles(orbit ? [...controls.current, orbit] : controls.current);
       if (!root.current) return;
       const width = root.current.offsetWidth, height = root.current.offsetHeight;
       const vw = document.documentElement.clientWidth, vh = innerHeight;
@@ -63,9 +61,9 @@ export function PetWidget(props: PetHouseProps & { warning: string; coinFlash: b
     window.addEventListener("resize", measure);
     return () => { observer.disconnect(); changes.disconnect(); window.removeEventListener("scroll", measure, true); window.removeEventListener("resize", measure); };
   }, [state.compact]);
+  const dismiss = () => { setPanel(undefined); button.current?.focus({ preventScroll: true }); };
   useEffect(() => {
     if (!panel) return;
-    const dismiss = () => { setPanel(undefined); button.current?.focus({ preventScroll: true }); };
     if (open) close.current?.focus({ preventScroll: true });
     else root.current?.querySelector<HTMLButtonElement>(".ring-pat")?.focus({ preventScroll: true });
     const escape = (event: KeyboardEvent) => {
@@ -102,14 +100,7 @@ export function PetWidget(props: PetHouseProps & { warning: string; coinFlash: b
   const house = (tab: Section = "bag", shelf: Shelf = "food") => {
     clear(); setInitialTab(tab); setInitialShelf(shelf); setPanel("house");
   };
-  const housePosition = () => {
-    const body = { left: pos.x, right: pos.x + width, top: pos.y, bottom: pos.y + height };
-    const besideTimer = placeHouse(pos, vw, available, [...obstacles, body]);
-    // On narrow screens retain a usable game window in the gap above the timer buttons.
-    if (besideTimer.maxHeight >= 390) return besideTimer;
-    const besidePet = placeHouse(pos, vw, available, [...controls.current, body]);
-    return besidePet.maxHeight >= 330 ? besidePet : placeHouse(pos, vw, available, controls.current);
-  };
+  const dimensions = houseSize(vw, vh);
   return <>
     <div ref={root} onKeyDown={keepButtonActivation} className={'pet-widget' + (state.compact ? " compact" : "")} style={{ left: pos.x, top: pos.y }}>
       {ring && <PetActionRing {...{ fullness, state, busy: props.busy, bind, useItem }}
@@ -160,10 +151,25 @@ export function PetWidget(props: PetHouseProps & { warning: string; coinFlash: b
       {coinFlash && <output className="pet-coin">+1</output>}
     </div>
     {ring && warning && <p className="pet-warning" role="status">{warning}</p>}
-    {open && <section onKeyDown={keepButtonActivation} role="dialog" aria-label="宠物小屋" className="pet-house" style={housePosition()}>
-      <header><h2><House size={18}/>宠物小屋</h2><button ref={close} aria-label="关闭宠物小屋"
-        onClick={() => { setPanel(undefined); button.current?.focus({ preventScroll: true }); }}><X size={16}/></button></header>
-      {warning && <p role="status">{warning}</p>}
-      <PetHouse key={pet?.born} {...props} initialTab={initialTab} initialShelf={initialShelf}/></section>}
+    {open && <div className="pet-house-backdrop" onClick={event => {
+      if (event.target === event.currentTarget) dismiss();
+    }}>
+      <section role="dialog" aria-modal="true" aria-label="宠物小屋" className="pet-house"
+        style={{ ...dimensions, height: alive ? dimensions.maxHeight : undefined }}
+        onKeyDown={event => {
+          keepButtonActivation(event);
+          if (event.key !== "Tab") return;
+          const targets = event.currentTarget.querySelectorAll<HTMLElement>("button:enabled, input:enabled, [tabindex='0']");
+          const first = targets[0], last = targets[targets.length - 1];
+          if (event.shiftKey ? event.target === first : event.target === last) {
+            event.preventDefault();
+            (event.shiftKey ? last : first)?.focus();
+          }
+        }}>
+        <header><h2><House size={18}/>宠物小屋</h2><button ref={close} aria-label="关闭宠物小屋" onClick={dismiss}><X size={16}/></button></header>
+        {warning && <p role="status">{warning}</p>}
+        <PetHouse key={pet?.born} {...props} initialTab={initialTab} initialShelf={initialShelf}/>
+      </section>
+    </div>}
   </>;
 }

@@ -27,9 +27,13 @@ export function placePet(point: Position, width: number, height: number, vw: num
   return best;
 }
 
+export function houseSize(vw: number, vh: number) {
+  return { width: Math.min(580, vw - 20), maxHeight: Math.min(720, Math.floor(vh * 0.82)) };
+}
+
 // Find the tallest available vertical gap at the pet's side or along a control's edge.
-export function placeHouse(anchor: Position, vw: number, vh: number, obstacles: Obstacle[], preferredWidth = 402, limit = 552, usableHeight = limit) {
-  const width = Math.min(preferredWidth, vw - 20);
+function dockBeside(anchor: Position, vw: number, vh: number, obstacles: Obstacle[]) {
+  const width = Math.min(244, vw - 20);
   const edge = 10;
   const preferred = anchor.x + 37 - width / 2;
   const candidates = [preferred, edge, vw - width - edge, ...obstacles.flatMap(r => [r.right + 5, r.left - width - 5])];
@@ -40,11 +44,11 @@ export function placeHouse(anchor: Position, vw: number, vh: number, obstacles: 
     const blockers = obstacles.filter(r => r.right > left && r.left < left + width).sort((a, b) => a.top - b.top);
     let start = edge;
     for (const end of [...blockers, { top: vh - edge + 5, bottom: vh }]) {
-      const height = Math.min(limit, end.top - 5 - start);
+      const height = Math.min(234, end.top - 5 - start);
       if (height > 0) {
         const top = Math.max(start, Math.min(anchor.y - height / 2, end.top - 5 - height));
         const distance = Math.hypot(left - preferred, top + height / 2 - anchor.y);
-        const rank = Math.min(height, usableHeight) * 10 + height * 0.1 - distance * 0.1;
+        const rank = Math.min(height, 158) * 10 + height * 0.1 - distance * 0.1;
         if (rank > score) { best = { left, top, width, maxHeight: height }; score = rank; }
       }
       start = Math.max(start, end.bottom + 5);
@@ -55,7 +59,7 @@ export function placeHouse(anchor: Position, vw: number, vh: number, obstacles: 
 
 export function placeDock(anchor: Position, width: number, height: number, vw: number, vh: number, controls: Obstacle[]) {
   const pet = { left: anchor.x, right: anchor.x + width, top: anchor.y, bottom: anchor.y + height };
-  const beside = (obstacles: Obstacle[]) => placeHouse(anchor, vw, vh, [pet, ...obstacles], 244, 234, 158);
+  const beside = (obstacles: Obstacle[]) => dockBeside(anchor, vw, vh, [pet, ...obstacles]);
   const clear = beside(controls);
   return clear.maxHeight >= 160 ? clear : beside([]);
 }
