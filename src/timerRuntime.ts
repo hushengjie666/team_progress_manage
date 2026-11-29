@@ -13,7 +13,7 @@ export const stopWhiteNoise = (stopNoiseRef: StopNoiseRef) => {
 
 export const updateWhiteNoisePlayback = (state: AppState | null | undefined, stopNoiseRef: StopNoiseRef) => {
   stopWhiteNoise(stopNoiseRef);
-  if (!state?.activeTimer?.isRunning || !state.settings.soundEnabled || state.settings.whiteNoise === "off") return;
+  if (!state?.activeTimer?.isRunning || state.activeTimer.mode !== "focus" || !state.settings.soundEnabled || state.settings.whiteNoise === "off") return;
   stopNoiseRef.current = startWhiteNoise(state.settings.whiteNoise, state.settings.whiteNoiseVolume);
 };
 

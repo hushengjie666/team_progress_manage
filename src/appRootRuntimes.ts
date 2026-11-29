@@ -9,7 +9,6 @@ type AppShellSource = ReturnType<typeof useAppShellState>;
 
 export function createAppRootRuntimes(shell: AppShellSource, teamDataRuntime: TeamDataRuntime) {
   const {
-    state,
     setState,
     setToast,
     backendPassword,
@@ -56,7 +55,7 @@ export function createAppRootRuntimes(shell: AppShellSource, teamDataRuntime: Te
     setBackendDiagnostic,
   });
   const authActions = createAuthSessionRuntime({
-    getState: () => stateRef.current ?? state,
+    getState: () => stateRef.current,
     setState,
     updateState,
     setToast,

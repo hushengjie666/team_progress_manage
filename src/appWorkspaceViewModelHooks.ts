@@ -39,11 +39,13 @@ export function useAppWorkspaceViewModelHooks({
 }: AppWorkspaceViewModelHooksOptions) {
   const restoredWorkspaceAccountRef = useRef<string | null>(null);
   const localDate = useLocalDate();
-  const todayPlan = state ? getTodayPlan(state, localDate) : null;
+  const todayPlan = useMemo(() => state ? getTodayPlan(state, localDate) : null, [
+    localDate, state?.dailyPlans, state?.tasks, state?.auth, state?.projects, state?.projectMembers, state?.rewardState.dailyGoal,
+  ]);
   const selectedWorkspaceProjectIds = useMemo(() => {
     if (!state || !selectedWorkspaceId) return undefined;
     return projectIdsForWorkspace(state, selectedWorkspaceId);
-  }, [state, selectedWorkspaceId]);
+  }, [state?.projects, state?.auth.workspace, selectedWorkspaceId]);
 
   const committedTasks = useMemo(() => {
     if (!state || !todayPlan) return [];
@@ -51,7 +53,7 @@ export function useAppWorkspaceViewModelHooks({
     return selectedWorkspaceProjectIds
       ? filterProjectItemsForWorkspace(tasks, selectedWorkspaceProjectIds)
       : tasks;
-  }, [state, todayPlan, selectedWorkspaceProjectIds]);
+  }, [state?.tasks, todayPlan, selectedWorkspaceProjectIds]);
 
   const totalCommittedEstimate = useMemo(
     () => committedTasks.reduce((sum, task) => sum + task.estimatePomodoros, 0),
@@ -61,12 +63,12 @@ export function useAppWorkspaceViewModelHooks({
   const currentMember = useMemo(() => {
     if (!state) return undefined;
     return currentMemberForState(state);
-  }, [state]);
+  }, [state?.auth.account, state?.projectMembers]);
 
   const focusCommittedTasks = useMemo(() => {
     if (!state) return [];
     return focusTasksForMember(state, committedTasks, currentMember);
-  }, [state, committedTasks, currentMember]);
+  }, [state?.workSessions, state?.projectMembers, state?.projects, state?.auth, committedTasks, currentMember]);
 
   useEffect(() => {
     if (!preferredFocusTaskId) return;
@@ -82,7 +84,7 @@ export function useAppWorkspaceViewModelHooks({
   const poolTasks = useMemo(() => {
     if (!state || !todayPlan) return [];
     return poolTasksForFilters(state, todayPlan, taskFilters);
-  }, [state, todayPlan, taskFilters]);
+  }, [state?.tasks, todayPlan, taskFilters]);
 
   const workspaceModel = useMemo(() => {
     if (!state || !todayPlan) return null;
@@ -95,7 +97,10 @@ export function useAppWorkspaceViewModelHooks({
       selectedWorkbenchProjectIds,
       selectedWorkspaceId,
     );
-  }, [state, todayPlan, totalCommittedEstimate, committedTasks, poolTasks, selectedWorkbenchProjectIds, selectedWorkspaceId]);
+  }, [
+    state?.projects, state?.tasks, state?.projectMembers, state?.auth, state?.workSessions, state?.executionSignals,
+    todayPlan, totalCommittedEstimate, committedTasks, poolTasks, selectedWorkbenchProjectIds, selectedWorkspaceId,
+  ]);
 
   useEffect(() => {
     const accountId = state?.auth.account?.id;
@@ -134,7 +139,7 @@ export function useAppWorkspaceViewModelHooks({
       const next = current.filter((projectId) => available.has(projectId));
       return next.length === current.length ? current : next;
     });
-  }, [workspaceModel?.availableWorkbenchProjectIds.join("|")]);
+  }, [workspaceModel?.availableWorkbenchProjectIds, setSelectedWorkbenchProjectIds]);
 
   const toggleWorkbenchProject = (projectId: string) => {
     setSelectedWorkbenchProjectIds((current) => {
@@ -147,7 +152,7 @@ export function useAppWorkspaceViewModelHooks({
   const currentTask = useMemo(() => {
     if (!state) return undefined;
     return currentTaskForFocus(state, focusCommittedTasks, preferredFocusTaskId, selectedWorkspaceProjectIds);
-  }, [state, focusCommittedTasks, preferredFocusTaskId, selectedWorkspaceProjectIds]);
+  }, [state?.tasks, state?.activeTimer?.taskId, focusCommittedTasks, preferredFocusTaskId, selectedWorkspaceProjectIds]);
 
   return {
     todayPlan,

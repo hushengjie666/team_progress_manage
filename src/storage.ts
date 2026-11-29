@@ -88,8 +88,8 @@ export function hydrateCachedDailyTaskFields(state: AppState, accountId: string)
   }
 }
 
-export async function saveState(state: AppState): Promise<void> {
-  const payload: StoredAppRuntime = {
+export function stateCacheContents(state: AppState): Omit<StoredAppRuntime, "updatedAt"> {
+  return {
     version: 5,
     dailyTaskCache: dailyTaskCache(state),
     settings: withoutAccountOwnedSettings(state.settings),
@@ -109,8 +109,11 @@ export async function saveState(state: AppState): Promise<void> {
       deviceId: state.backend.deviceId,
       token: state.backend.token,
     },
-    updatedAt: new Date().toISOString(),
   };
+}
+
+export async function saveState(state: AppState, contents = stateCacheContents(state)): Promise<void> {
+  const payload = { ...contents, updatedAt: new Date().toISOString() };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {

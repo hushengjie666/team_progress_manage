@@ -4,7 +4,7 @@ import { createInitialState } from "./test/fixtures";
 import { useRunningTimerInterval } from "./appLifecycleTimerHooks";
 
 const mocks = vi.hoisted(() => ({ announceTimerEnd: vi.fn() }));
-vi.mock("react", () => ({ useEffect: (effect: () => unknown) => effect() }));
+vi.mock("react", () => ({ useRef: (current: unknown) => ({ current }), useEffect: (effect: () => unknown) => effect() }));
 vi.mock("./timerRuntime", () => ({ announceTimerEnd: mocks.announceTimerEnd }));
 
 afterEach(() => {

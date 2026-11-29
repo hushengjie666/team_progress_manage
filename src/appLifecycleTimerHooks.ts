@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   modeLabel,
   nowIso,
@@ -27,6 +27,12 @@ const announceTimerEndForRuntime = (settings: Settings, active: ActiveTimer, tit
   announceTimerEnd(settings, title, timerEndBody(active.mode));
 };
 
+function useLatestTeamCommand(runTeamCommand: AppLifecycleHooksOptions["runTeamCommand"]) {
+  const commandRef = useRef(runTeamCommand);
+  useEffect(() => { commandRef.current = runTeamCommand; }, [runTeamCommand]);
+  return commandRef;
+}
+
 export function useRunningTimerInterval({
   state,
   stateRef,
@@ -34,6 +40,7 @@ export function useRunningTimerInterval({
   setToast,
   runTeamCommand,
 }: Pick<AppLifecycleHooksOptions, "state" | "stateRef" | "setState" | "setToast" | "runTeamCommand">) {
+  const commandRef = useLatestTeamCommand(runTeamCommand);
   useEffect(() => {
     const active = state?.activeTimer;
     if (!active || (!active.isRunning && active.pendingSettlement !== "pending")) return;
@@ -61,7 +68,7 @@ export function useRunningTimerInterval({
       announceTimerEndForRuntime(current.settings, timer, title);
       if (timer.workSessionId) {
         const session = current.workSessions.find((item) => item.id === timer.workSessionId);
-        void runTeamCommand({
+        void commandRef.current({
           kind: "action", resource: "work-sessions", id: timer.workSessionId, action: "finish",
           idempotencyKey: `finish:${timer.workSessionId}:completed`,
           workspaceId: current.tasks.find((item) => item.id === session?.taskId)?.workspaceId,
@@ -98,6 +105,7 @@ export function useRunningTimerInterval({
       window.removeEventListener("pageshow", refresh);
     };
   }, [
+    stateRef, setState, setToast, commandRef,
     state?.activeTimer?.sessionId,
     state?.activeTimer?.isRunning,
     state?.activeTimer?.pendingSettlement,
@@ -114,7 +122,7 @@ export function useTimerRuntimeEffects({
     updateWhiteNoisePlayback(state, stopNoiseRef);
     return () => stopWhiteNoise(stopNoiseRef);
   }, [
-    state,
+    stopNoiseRef,
     state?.activeTimer?.isRunning,
     state?.activeTimer?.mode,
     state?.settings.soundEnabled,
@@ -133,16 +141,18 @@ export function useTaskReminderInterval({
   reminderSentRef,
   runTeamCommand,
 }: Pick<AppLifecycleHooksOptions, "state" | "stateRef" | "reminderSentRef" | "runTeamCommand">) {
+  const commandRef = useLatestTeamCommand(runTeamCommand);
+  const remindersEnabled = Boolean(state?.settings.notificationsEnabled && state.backend.status !== "incompatible");
   useEffect(() => {
-    if (!state?.settings.notificationsEnabled || state.backend.status === "incompatible") return;
+    if (!remindersEnabled) return;
     const handle = window.setInterval(() => {
       const current = stateRef.current;
       if (!current || current.backend.status === "incompatible") return;
       runDueTaskReminders(current, reminderSentRef.current, (taskId, timestamp) => {
         const task = current.tasks.find((item) => item.id === taskId);
-        if (task) void runTeamCommand({ kind: "patch", entity: "task", id: taskId, workspaceId: task.workspaceId, patch: { lastReminderSentAt: timestamp } });
+        if (task) void commandRef.current({ kind: "patch", entity: "task", id: taskId, workspaceId: task.workspaceId, patch: { lastReminderSentAt: timestamp } });
       });
     }, 30_000);
     return () => window.clearInterval(handle);
-  }, [state?.settings.notificationsEnabled]);
+  }, [remindersEnabled, stateRef, reminderSentRef, commandRef]);
 }

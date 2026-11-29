@@ -23,21 +23,28 @@ export function useAppProjectDetailViewModelHooks({
   const selectedTask = useMemo(() => {
     if (!state) return undefined;
     return taskById(state, selectedTaskId);
-  }, [state, selectedTaskId]);
+  }, [state?.tasks, selectedTaskId]);
 
   const primaryProjectId = state?.projects[0]?.id ?? "";
-  const activeProjectId = selectedProjectId && state?.projects.some((project) => project.id === selectedProjectId)
-    ? selectedProjectId
-    : primaryProjectId;
+  const activeProjectId = useMemo(
+    () => selectedProjectId && state?.projects.some((project) => project.id === selectedProjectId)
+      ? selectedProjectId
+      : primaryProjectId,
+    [state?.projects, selectedProjectId, primaryProjectId],
+  );
   const projectDetailDate = today();
   const projectDetailModel = useMemo(() => {
     if (!state || !activeProjectId) return undefined;
     return deriveProjectDetailModel(state, activeProjectId, projectTaskFilters, projectDetailDate, platformAccounts);
-  }, [state, activeProjectId, projectTaskFilters, projectDetailDate, platformAccounts]);
+  }, [
+    state?.projects, state?.projectMembers, state?.auth, state?.tasks, state?.dailyPlans,
+    state?.workSessions, state?.executionSignals, state?.activeTimer?.mode, state?.activeTimer?.taskId,
+    activeProjectId, projectTaskFilters, projectDetailDate, platformAccounts,
+  ]);
   const currentProjectMemberId = useMemo(() => {
     if (!state || !activeProjectId) return undefined;
     return resolveMemberIdForProject(state, activeProjectId);
-  }, [state, activeProjectId]);
+  }, [state?.auth.account, state?.projectMembers, activeProjectId]);
 
   return {
     selectedTask,

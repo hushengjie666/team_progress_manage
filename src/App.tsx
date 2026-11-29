@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { createAppLoadedRuntimes } from "./appLoadedRuntimes";
 import { useAppLifecycleHooks } from "./appLifecycleHooks";
 import { useAppKeyboardShortcuts } from "./appKeyboardShortcuts";
@@ -43,13 +43,16 @@ export function App() {
       setToast,
     });
   }
+  const teamDataRuntime = teamDataRuntimeRef.current;
   const {
     runTeamCommand,
     workspaceAccountRuntime,
     updateState,
     backendActions,
     authActions,
-  } = createAppRootRuntimes(appShell, teamDataRuntimeRef.current);
+  } = useMemo(() => createAppRootRuntimes(appShell, teamDataRuntime), [
+    teamDataRuntime, appShell.backendPassword, platformAccounts, appShell.workspaceInvitations, appShell.projectInvitations,
+  ]);
 
   useAppLifecycleHooks({
     state,
@@ -95,7 +98,10 @@ export function App() {
     projectTaskFilters,
   });
   const { workspaceModel } = appViewModel;
-  const activeTimerTask = state ? taskById(state, state.activeTimer?.taskId) : undefined;
+  const activeTimerTask = useMemo(
+    () => state ? taskById(state, state.activeTimer?.taskId) : undefined,
+    [state?.tasks, state?.activeTimer?.taskId],
+  );
   const todayPlan = appViewModel.todayPlan ?? (state ? createDailyPlanForDate(state, today(), nowIso()) : undefined);
   const toggleDesktopTimerStatus = useCallback((source: DesktopTimerActionSource) => {
     if (!matchesDesktopTimerAction(stateRef.current, source)) return;
@@ -118,13 +124,28 @@ export function App() {
   useNativeTimerSync(state, activeTimerTask);
   useIOSDeepLinks(appShell.setTab);
 
+  const authenticated = state?.auth.status === "authenticated" && Boolean(state.auth.token)
+    && state.backend.status !== "incompatible" && Boolean(todayPlan && workspaceModel);
+  const loadedRuntimes = useMemo(() => state && authenticated ? createAppLoadedRuntimes({
+    shell: appShell,
+    state,
+    viewModel: appViewModel,
+    updateState,
+    runTeamCommand,
+  }) : null, [
+    authenticated, updateState, runTeamCommand, state?.auth.workspaces, state?.auth.workspace,
+    appShell.tab, appShell.workspaceMode, selectedProjectId, selectedWorkspaceId,
+    appShell.draft, selectedTaskId, appShell.pendingDeleteTask, appShell.deletedTaskSnapshot,
+    appShell.pendingSplit, appShell.quickNote, appShell.quickProjectDraft,
+    workspaceModel?.projectOverviewCards[0]?.projectId, appViewModel.currentTask?.id, appViewModel.focusCommittedTasks[0]?.id,
+  ]);
+  loadedRuntimesRef.current = loadedRuntimes;
+
   if (!state) {
-    loadedRuntimesRef.current = null;
     return <BootScreen />;
   }
 
   if (state.backend.status === "incompatible") {
-    loadedRuntimesRef.current = null;
     return (
       <AppCompatibilityGate
         serverUrl={state.backend.serverUrl}
@@ -135,12 +156,10 @@ export function App() {
   }
 
   if (!todayPlan || !workspaceModel) {
-    loadedRuntimesRef.current = null;
     return <BootScreen />;
   }
 
-  if (state.auth.status !== "authenticated" || !state.auth.token) {
-    loadedRuntimesRef.current = null;
+  if (!loadedRuntimes) {
     return (
       <AppUnauthenticatedGate
         status={state.auth.status}
@@ -152,15 +171,6 @@ export function App() {
       />
     );
   }
-
-  const loadedRuntimes = createAppLoadedRuntimes({
-    shell: appShell,
-    state,
-    viewModel: appViewModel,
-    updateState,
-    runTeamCommand,
-  });
-  loadedRuntimesRef.current = loadedRuntimes;
 
   return (
     <AppAuthenticatedShellContainer
