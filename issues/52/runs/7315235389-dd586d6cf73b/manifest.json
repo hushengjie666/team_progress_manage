@@ -1,0 +1,74 @@
+{
+  "approval_comment_id": 7315216806,
+  "archive_complete": false,
+  "artifacts": [
+    {
+      "path": "artifacts/browser-artifacts/desktop-after-break.png",
+      "redacted": false,
+      "sha256": "27985833846025e62dbbbd969b16d4c3b0b035a65567ae467a4cce310bee90d4",
+      "size": 421158,
+      "source_path": ".cache/browser-artifacts/desktop-after-break.png"
+    },
+    {
+      "path": "artifacts/browser-artifacts/desktop-next-focus.png",
+      "redacted": false,
+      "sha256": "e601cf9776e3a06e3585cdd5218f44f0d6421f6a3b91b8fa3032f4f9cbf035ca",
+      "size": 420454,
+      "source_path": ".cache/browser-artifacts/desktop-next-focus.png"
+    }
+  ],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "1684c57fe12f9848f6ce1fa561ccee019bc95c6a350519aafe4051f65dc76152",
+      "size": 11674
+    },
+    "artifacts/browser-artifacts/desktop-after-break.png": {
+      "sha256": "27985833846025e62dbbbd969b16d4c3b0b035a65567ae467a4cce310bee90d4",
+      "size": 421158
+    },
+    "artifacts/browser-artifacts/desktop-next-focus.png": {
+      "sha256": "e601cf9776e3a06e3585cdd5218f44f0d6421f6a3b91b8fa3032f4f9cbf035ca",
+      "size": 420454
+    },
+    "checkpoint.json": {
+      "sha256": "ea9e7bf6529f1e06db7d5915e32444fda89db14b138175e79e5291f9f60e7616",
+      "size": 2996
+    },
+    "context.json": {
+      "sha256": "d1cdf023d3b9cbd4a29a22185e53db42bcf9c320e8d872fdb9526abbb2b3e6c1",
+      "size": 1093
+    },
+    "handoff.json": {
+      "sha256": "c3c83359e1943c63330f6a350271e57c57be9d365f2d79716190b3547c8d2787",
+      "size": 5008
+    },
+    "input.json": {
+      "sha256": "06d7f9e3342e39dd93bafc1077829e5a2da930094de0e4d94969bb1427f28e85",
+      "size": 1014
+    }
+  },
+  "head_sha": "49018d83a44c67045c40bb32541589327682dfd1",
+  "issue_number": 52,
+  "omitted": [
+    {
+      "path": ".cache/acceptance/report.json",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/mobile-after-break.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/mobile-next-focus.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-01T15:24:38+00:00",
+  "revision": 1,
+  "run_id": "7315235389-dd586d6cf73b",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "1684c57fe12f9848f6ce1fa561ccee019bc95c6a350519aafe4051f65dc76152",
+  "start_comment_id": 7315235389,
+  "status": "ready_for_review"
+}

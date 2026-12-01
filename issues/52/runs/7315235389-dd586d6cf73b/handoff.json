@@ -1,0 +1,62 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "选择第二项「整理访谈」并开始。约 12 秒后开始短休，约 6 秒后确认仍准备「整理访谈」，今日清单仍为原来的三项。",
+      "在准备态点击第三项标题「编写摘要」，确认计时目标随之切换，按「开始」后为该项计时。"
+    ],
+    "kind": "preview"
+  },
+  "browser_smoke": {
+    "artifacts": [
+      ".agent-run/browser-smoke/result.json",
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ],
+    "status": "passed"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/browser-artifacts/desktop-after-break.png",
+      ".cache/browser-artifacts/desktop-next-focus.png",
+      ".cache/browser-artifacts/mobile-after-break.png",
+      ".cache/browser-artifacts/mobile-next-focus.png",
+      ".cache/acceptance/report.json"
+    ],
+    "command": "source .cache/check.sh && .cache/browser-env/bin/python .agent-run/browser_probe.py --retry-after-fix '保留已开始会话在清空队列后的操作入口；两个既有计时用例和两个新业务用例均已单独通过' --run python3 .cache/browser-business.py acceptance",
+    "desktop": "passed",
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "changed_files": [
+    "src/todayPlanStability.test.ts",
+    "tests/e2e/focus-queue-stability.spec.ts",
+    "tests/e2e/support/focusStabilitySample.ts",
+    "src/App.tsx",
+    "src/appFocusActionsRuntime.ts",
+    "src/appLifecycleHooks.ts",
+    "src/appLifecycleTimerHooks.ts",
+    "src/appLifecycleTypes.ts",
+    "src/appLoadedActionRuntimes.ts",
+    "src/appTaskReviewRuntime.ts",
+    "src/appTimerExpirationState.ts",
+    "src/appTimerStartSessionState.ts",
+    "src/appTimerWorkSession.ts",
+    "src/appTodayPlanState.ts",
+    "src/appWorkspaceViewModelHooks.ts",
+    "src/components/AppFocusRoute.tsx",
+    "src/components/focus/FocusTaskList.tsx",
+    "src/components/focus/FocusView.tsx",
+    "src/styles/focus-task-list.css",
+    "src/teamActiveTimerReconciliation.ts",
+    "src/timerTypes.ts",
+    "src/workSessionQueries.ts",
+    "src/workSessionTermination.ts",
+    "src/workbenchFocusModel.ts"
+  ],
+  "local_tests_passed": true,
+  "risks": "既有今日计划没有记录每项加入来源，本轮保留已存清单，避免误删用户手动加入的任务。自动化及预览使用隔离样例。远端 CI 由宿主推送 agent/issue-52、发布草稿 PR 后按实际 head SHA 核对。本轮无 CI、后端或数据库变更。",
+  "status": "ready_for_review",
+  "summary": "今日计划修复仅处理本人会话，按会话 ID 收尾过期记录，准备态不会补建工作会话。短休和长休结束时，在本人可见的今日队列内依次选择上一专注任务、显式选择、队首可执行项或自由专注。队友增量不抢焦点，点击今日任务标题可选择下一项，点击开始时再次按当前队列核验。清空队列后仍可操作尚在计时的原会话。",
+  "tests": "Node v24.23.0（CI 声明 Node 24），项目 Playwright 1.59.1，Python Playwright 1.59.0。编码前 .cache/browser-env/bin/python .agent-run/browser_probe.py --check-only 退出 2，原因为 native_browser_approval_required。原生审批后运行 browser_probe.py 退出 0，动态 loopback、桌面/手机点击与截图均通过。npm test -- todayPlanStability timerTodayQueue timerAppModel workbenchFocusModel appFocusActionsRuntime appLifecycleTimerHooks 退出 0，47 项通过。最终 npm run verify:fast 退出 0，100 个文件共 429 项通过，生产构建通过。npm run typecheck:unused、npm run audit:health、git diff --check 均退出 0。最终隔离 E2E 运行 source .cache/check.sh && .cache/browser-env/bin/python .agent-run/browser_probe.py --retry-after-fix '保留已开始会话在清空队列后的操作入口；两个既有计时用例和两个新业务用例均已单独通过' --run python3 .cache/browser-business.py acceptance，内部 npm run test:e2e -- --config .cache/playwright.config.ts，退出 0，125 项通过，6 项由项目按设备主动跳过。GH-52 桌面和手机均通过刷新、WebSocket 任务/队友会话增量、B 专注→短休→准备 B、改选 C 并启动 C 和队列集合断言。首轮外层 npm 吞掉 --config，误用了仓库默认端口配置，手机点击被浮层挡住（业务命令退出 1）。已直接向 test:e2e 传参并修正标题点击，后续运行均用动态端口和 reuseExistingServer=false。中间回归有两个清空队列时正在计时的任务操作入口断言失败（业务命令退出 1），修正后与两条新回归一起单跑 4/4 通过，全量也通过。最终人工入口实测 source .cache/check.sh && .cache/browser-env/bin/python .agent-run/browser_probe.py --run .cache/browser-env/bin/python .cache/check-preview.py http://127.0.0.1:65236/review/focus 退出 0，新浏览器免登录，三任务与 B→休息→B→C 正常。"
+}
