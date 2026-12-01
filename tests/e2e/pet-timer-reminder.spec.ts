@@ -1,10 +1,25 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { PET_SETTING } from "../../src/accountSettingKeys";
 import { startTimerInState } from "../../src/appModel";
 import { DAY, emptyPet } from "../../src/focusPet/model";
 import { authenticatedState } from "./support/authenticatedState";
 import { MOCK_SERVER } from "./support/constants";
 import { openApp } from "./support/openApp";
+
+async function expectCardFits(dialog: Locator) {
+  await expect(dialog).toBeVisible();
+  const fits = await dialog.evaluate(el => {
+    const frame = el.getBoundingClientRect();
+    const contents = el.querySelectorAll("article, .reminder-stage svg, button");
+    return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1 &&
+      Array.from(contents).every(child => {
+        const rect = child.getBoundingClientRect();
+        return rect.left >= frame.left - 1 && rect.top >= frame.top - 1 &&
+          rect.right <= frame.right + 1 && rect.bottom <= frame.bottom + 1;
+      }) && frame.top >= 0 && frame.bottom <= window.innerHeight;
+  });
+  expect(fits).toBe(true);
+}
 
 for (const mobile of [false, true]) {
   const surface = mobile ? "mobile" : "desktop";
@@ -14,6 +29,7 @@ for (const mobile of [false, true]) {
     test("previews, celebrates natural expiry, starts the next stages and respects opt-out", async ({ page }, info) => {
       const initial = authenticatedState();
       const now = Date.now();
+      initial.tasks[0].title = "整理本周专注时段的团队协作需求与项目进展，".repeat(8);
       initial.settings.focusMinutes = 5;
       initial.settings.shortBreakMinutes = 1;
       const state = startTimerInState(initial, "focus", initial.tasks[0].id, new Date(now).toISOString(), "focus-reminder");
@@ -42,6 +58,7 @@ for (const mobile of [false, true]) {
       const dialog = page.locator(".reminder-dialog");
       await preview.click();
       await expect(dialog).toContainText("小满");
+      await expectCardFits(dialog);
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
       await preview.click();
@@ -50,7 +67,8 @@ for (const mobile of [false, true]) {
       await focus();
       await page.clock.fastForward(5 * 60_000);
       await expect(dialog).toHaveAccessibleName("专注完成");
-      await expect(dialog).toContainText(initial.tasks[0].title);
+      await expectCardFits(dialog);
+      await expect(dialog.locator(".reminder-task")).toHaveAttribute("title", initial.tasks[0].title);
       await expect(dialog.locator("[data-outfit]")).toHaveCount(3);
       await page.clock.fastForward(6000);
       await expect(dialog).toBeVisible();
@@ -62,7 +80,8 @@ for (const mobile of [false, true]) {
       await nav.getByRole("button", { name: "我的任务", exact: true }).click();
       await page.clock.fastForward(61_000);
       await expect(dialog).toHaveAccessibleName("短休息结束");
-      await expect(dialog).toContainText(initial.tasks[0].title);
+      await expectCardFits(dialog);
+      await expect(dialog.locator(".reminder-task")).toHaveAttribute("title", initial.tasks[0].title);
       await page.emulateMedia({ reducedMotion: "reduce" });
       expect(await dialog.locator(".pet-figure").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
       await page.screenshot({ path: info.outputPath(surface + "-wake.png") });
@@ -101,9 +120,43 @@ for (const mobile of [false, true]) {
       await expect(card).toHaveCount(0);
       await page.clock.fastForward(initial.settings.longBreakMinutes * 60_000 + 1000);
       await expect(card).toHaveAccessibleName("阶段休息结束");
+      await expectCardFits(card);
       await card.getByRole("button", { name: "知道了" }).click();
       await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
       await expect(card).toHaveCount(0);
     });
   });
 }
+
+test("fits the independent window and exposes both footer actions", async ({ page }, info) => {
+  await page.setViewportSize({ width: 354, height: 452 });
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener() {} },
+      __TAURI_INTERNALS__: {
+        metadata: { currentWindow: { label: "pet-timer-reminder" } },
+        transformCallback: () => 1,
+        invoke: async (command: string, args: { action?: string }) => {
+          if (command === "act_on_pet_reminder") document.body.dataset.action = args.action;
+          if (command === "read_pet_reminder") return {
+            id: "standalone", mode: "focus", nextMode: "short_break", progress: 12,
+            task: "整理下个阶段的时间安排和交付细节".repeat(12),
+            pet: { name: "小满", species: "penguin", wearing: {} },
+          };
+        },
+      },
+    });
+  });
+  await page.goto("/?window=pet-timer-reminder");
+  const card = page.locator(".reminder-dialog.standalone");
+  await expectCardFits(card);
+  for (const outer of [page.locator("html"), page.locator("body")]) {
+    await expect(outer).toHaveCSS("overflow", "hidden");
+    expect(await outer.evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+  await page.screenshot({ path: info.outputPath("standalone.png") });
+  await card.getByRole("button", { name: "知道了" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-action", "dismiss");
+  await card.getByRole("button", { name: "打开 TimeManage" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-action", "open");
+});

@@ -3,13 +3,16 @@
 }
 
 .focus-quote {
+  --quote-font-size: clamp(15px, 1.35vw, 18px);
+  position: relative;
+  z-index: 1;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 20px;
   min-height: 78px;
-  padding: 12px clamp(16px, 2vw, 30px);
+  padding: 8px clamp(16px, 2vw, 30px);
   border-bottom: 1px solid #dce7e0;
   background: #f4f8f4;
 }
@@ -19,6 +22,12 @@
 .quote-settings h2,
 .quote-settings h3 {
   margin: 0;
+}
+
+.focus-quote-heading {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
 }
 
 .focus-quote-label {
@@ -46,13 +55,16 @@
 }
 
 .focus-quote-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
   color: #263c35;
-  font-size: 20px;
+  font-size: var(--quote-font-size);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.45;
 }
 
 .quote-details {
@@ -158,8 +170,28 @@
   color: #536662;
 }
 
+@media (min-width: 1181px) {
+  .focus-quote {
+    /* Keep the timer at the same height as quotes rotate through one to three lines. */
+    min-height: calc(4.35 * var(--quote-font-size) + 17px);
+  }
+}
+
 @media (max-width: 1180px) {
   .focus-stage-inner {
     grid-template-rows: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .focus-quote {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .focus-quote-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 }
