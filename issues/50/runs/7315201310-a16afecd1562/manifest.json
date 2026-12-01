@@ -1,0 +1,71 @@
+{
+  "approval_comment_id": 7315182772,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "b0ddb11046c610ca2634dc2ca20317b60310db2bab969444c4a9145e81d70804",
+      "size": 8081
+    },
+    "checkpoint.json": {
+      "sha256": "990b5bc42aeb04375097b3dd9cc0dba7835b77acaedb8e7442b82d28b9cfaead",
+      "size": 4913
+    },
+    "context.json": {
+      "sha256": "272e7e967d6a19d7fc1f1fe19de4523d406fc7d77a084c6944befff0013e25f9",
+      "size": 1093
+    },
+    "handoff.json": {
+      "sha256": "abce1a035e575a32f51bbba4f91d62484140a4ff244672793319efb5c398a5ef",
+      "size": 4746
+    },
+    "input.json": {
+      "sha256": "8f6c53788f2e9f055012c2e29d1bf6ce36aae3d41d08f8f76f8d0cc6c3b6d106",
+      "size": 1014
+    }
+  },
+  "head_sha": "2c06010d721ecfee6094e50a3d6f270fb95097e6",
+  "issue_number": 50,
+  "omitted": [
+    {
+      "path": ".cache/final-regression/daily-quotes-wraps-regular-1e151--only-clipped-text-at-390px-chrome/expanded-quote.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-regression/daily-quotes-wraps-regular-ff93d-only-clipped-text-at-1280px-chrome/regular-quote.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-regression/pet-timer-reminder-desktop-243e3-stages-and-respects-opt-out-chrome/desktop-celebration.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-regression/pet-timer-reminder-desktop-243e3-stages-and-respects-opt-out-chrome/desktop-wake.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-regression/pet-timer-reminder-fits-th-ea2d0-exposes-both-footer-actions-chrome/standalone.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-regression/pet-timer-reminder-mobile--d4b62-stages-and-respects-opt-out-chrome/mobile-celebration.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-regression/pet-timer-reminder-mobile--d4b62-stages-and-respects-opt-out-chrome/mobile-wake.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/review/short-viewport.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-01T15:22:03+00:00",
+  "revision": 1,
+  "run_id": "7315201310-a16afecd1562",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "b0ddb11046c610ca2634dc2ca20317b60310db2bab969444c4a9145e81d70804",
+  "start_comment_id": 7315201310,
+  "status": "ready_for_review"
+}

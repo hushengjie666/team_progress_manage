@@ -1,0 +1,69 @@
+{
+  "status": "ready_for_review",
+  "local_tests_passed": true,
+  "summary": "每日一句自然换行，实测截断超过三行才显示展开按钮，复用可键盘关闭的全文卡片。桌面预留三行高度以固定计时器位置。修复极长任务遮挡展开按钮。宠物提醒限制任务名两行并保留完整 title，压紧留白，桌面独立窗改为 354×452 逻辑像素，禁止外层滚动，极矮网页仅允许卡片内部滚动。",
+  "tests": "编码前 .cache/test-env/bin/python .agent-run/browser_probe.py --check-only 退出 2（native_browser_approval_required）；审批后隔离 smoke 退出 0。Node 24.23.0 与 CI Node 24 同主版本。npm run verify:fast 退出 0（99 文件、424 测试及构建），npm run typecheck:unused 和 npm run audit:health 分别退出 0。Rust 1.94.0：cargo check --locked --manifest-path src-tauri/Cargo.toml 与 cargo test --locked --manifest-path src-tauri/Cargo.toml 各退出 0，7 项 Rust 单测。最终隔离全套 Playwright 退出 0，126 通过，6 项依仓库设备条件跳过。首次定向运行因嵌套 npm 丢弃 --config 使用了仓库默认端口，结果未计入验收。首次 /focus 检查因任务标题挡住展开按钮退出 1，修复后桌面及手机入口检查退出 0。check-short.py 退出 0，390×280 对话框 clientHeight=scrollHeight=264，卡片内部可滚并可点击底部。python3 .cache/review/check-native.py 退出 0，实测独立预览、专注自然到期、按钮命中与就绪 PID，样例测试应用已退出。git diff --check 退出 0。",
+  "risks": "macOS 独立窗采用固定逻辑尺寸；本轮原生实测覆盖 macOS，未进行 Windows、Linux 和 iOS 真机验证。Rust manifest 声明 rust-version 1.77.2，现有 CI 未锁定 Rust 版本。本轮无 CI 或数据库变更。宿主负责发布草稿 PR 并核查其实际 head SHA 的既有 CI，以及续期预览。",
+  "browser_smoke": {
+    "status": "passed",
+    "command": "env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/test-env/bin/python .agent-run/browser_probe.py",
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ]
+  },
+  "browser_tests": {
+    "scope": "business_acceptance",
+    "status": "passed",
+    "command": "env TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/test-env/bin/python .agent-run/browser_probe.py --run python3 .cache/e2e.py final-regression",
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".cache/final-regression/pet-timer-reminder-desktop-243e3-stages-and-respects-opt-out-chrome/desktop-celebration.png",
+      ".cache/final-regression/pet-timer-reminder-mobile--d4b62-stages-and-respects-opt-out-chrome/mobile-celebration.png",
+      ".cache/final-regression/daily-quotes-wraps-regular-ff93d-only-clipped-text-at-1280px-chrome/regular-quote.png",
+      ".cache/final-regression/daily-quotes-wraps-regular-1e151--only-clipped-text-at-390px-chrome/expanded-quote.png",
+      ".cache/final-regression/pet-timer-reminder-fits-th-ea2d0-exposes-both-footer-actions-chrome/standalone.png",
+      ".cache/final-regression/pet-timer-reminder-desktop-243e3-stages-and-respects-opt-out-chrome/desktop-wake.png",
+      ".cache/final-regression/pet-timer-reminder-mobile--d4b62-stages-and-respects-opt-out-chrome/mobile-wake.png",
+      ".cache/review/short-viewport.png"
+    ]
+  },
+  "acceptance_entry": {
+    "kind": "preview",
+    "url": "http://127.0.0.1:58961/focus",
+    "checks": [
+      "在专注页展开每日一句，阅读最后一行后按 Esc，观察番茄钟位置。",
+      "样例打开约 25 秒后查看专注完成提醒，观察任务名换行、圆角与宠物，点底部按钮。原生样例也可核对「打开 TimeManage」。"
+    ]
+  },
+  "native_desktop": {
+    "status": "passed",
+    "exit_code": 0,
+    "command": "env TMPDIR=\"$PWD/.cache/tmp\" python3 .cache/review/check-native.py",
+    "artifacts": [
+      ".cache/review/native-preview.json",
+      ".cache/review/native-expiry.json",
+      ".cache/review/native-expiry-stress.json"
+    ],
+    "review": {
+      "backend": "http://127.0.0.1:58961",
+      "working_directory": ".",
+      "launch_command": ".cache/review/TimeManage-GH50.app/Contents/MacOS/TimeManage-GH50",
+      "session_mode": "isolated_sample"
+    }
+  },
+  "touched_files": [
+    "src-tauri/src/pet_reminder_window.rs",
+    "src/components/focus/FocusDailyQuote.tsx",
+    "src/petReminder/ReminderCard.tsx",
+    "src/petReminder/reminder.css",
+    "src/styles/daily-quotes.css",
+    "tests/e2e/daily-quotes.spec.ts",
+    "tests/e2e/pet-timer-reminder.spec.ts"
+  ],
+  "stage": "verified",
+  "resume_point": "宿主读取 handoff.json，提交并发布草稿 PR，续期同端口预览。"
+}
