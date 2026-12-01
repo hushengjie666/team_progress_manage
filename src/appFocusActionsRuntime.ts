@@ -1,3 +1,4 @@
+import { nextExecutableFocusTask, todayFocusQueue } from "./workbenchFocusModel";
 import { dailyTaskForDate } from "./dailyTasks";
 import {
   modeLabel,
@@ -19,6 +20,8 @@ type Setter<T> = (value: T | ((current: T) => T)) => void;
 export type AppFocusActionsRuntimeOptions = {
   getState: () => AppState;
   getQuickNote: () => string;
+  selectedWorkspaceId?: string | null;
+  preferredFocusTaskId?: string | null;
   updateState: UpdateState;
   runTeamCommand: RunTeamDomainCommand;
   setQuickNote: Setter<string>;
@@ -29,6 +32,7 @@ export type AppFocusActionsRuntimeOptions = {
 
 export type AppFocusActionsRuntime = {
   beginTimer: (mode: SessionMode, taskId?: string) => Promise<void>;
+  selectFocusTask: (taskId: string) => void;
   toggleTimer: () => void;
   resetTimer: () => void;
   confirmResetTimer: () => void;
@@ -39,6 +43,8 @@ export type AppFocusActionsRuntime = {
 export function createAppFocusActionsRuntime({
   getState,
   getQuickNote,
+  selectedWorkspaceId,
+  preferredFocusTaskId,
   updateState,
   runTeamCommand,
   setQuickNote,
@@ -113,12 +119,23 @@ export function createAppFocusActionsRuntime({
     }
   };
 
+  const selectFocusTask = (taskId: string) => {
+    setPreferredFocusTaskId(taskId);
+    const active = getState().activeTimer;
+    if (active?.prepared && active.mode === "focus") {
+      updateState((state) => ({ ...state, activeTimer: { ...active, taskId } }));
+    }
+  };
+
   const toggleTimer = () => {
     const source = getState();
     const active = source.activeTimer;
     if (!active || shouldFinishExpiredTimerInState(source)) return;
     if (active.prepared) {
-      void beginTimer(active.mode, active.taskId);
+      const task = active.mode === "focus"
+        ? nextExecutableFocusTask(todayFocusQueue(source, selectedWorkspaceId), preferredFocusTaskId, active.taskId)
+        : undefined;
+      void beginTimer(active.mode, task?.id);
       return;
     }
     const timestamp = nowIso();
@@ -245,6 +262,7 @@ export function createAppFocusActionsRuntime({
 
   return {
     beginTimer,
+    selectFocusTask,
     toggleTimer,
     resetTimer,
     confirmResetTimer,

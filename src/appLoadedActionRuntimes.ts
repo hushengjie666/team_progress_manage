@@ -45,6 +45,8 @@ export function createAppLoadedActionRuntimes({
   });
   const focusActions = createAppFocusActionsRuntime({
     getState: () => shell.stateRef.current ?? state,
+    preferredFocusTaskId: shell.preferredFocusTaskId,
+    selectedWorkspaceId: shell.selectedWorkspaceId,
     getQuickNote: () => shell.quickNote,
     updateState,
     runTeamCommand,

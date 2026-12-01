@@ -47,6 +47,7 @@ export interface ExecutionSignal {
 }
 
 export interface ActiveTimer {
+  lastFocusTaskId?: string;
   sessionId: string;
   taskId?: string;
   workSessionId?: string;
