@@ -1,0 +1,51 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "在「今日任务」右上角新增，分别按默认设置和取消勾选后创建。核对前者进入今日，后者提示所选项目且可在「我的任务 → 活动清单」找到。",
+      "从未勾选状态展开更多字段并勾选「日常任务」，核对加入今日自动选中、锁定并说明原因；取消后可再次切换。"
+    ],
+    "kind": "preview"
+  },
+  "browser_smoke": {
+    "artifacts": [
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ],
+    "command": "TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/pw-env/bin/python .agent-run/browser_probe.py",
+    "desktop": "passed",
+    "exit_code": 0,
+    "mobile": "passed",
+    "scope": "environment_smoke",
+    "status": "passed"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/browser-artifacts/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      ".cache/browser-artifacts/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      ".cache/browser-artifacts/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      ".cache/browser-artifacts/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-pool.png"
+    ],
+    "command": "source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs",
+    "desktop": "passed",
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "local_tests_passed": true,
+  "logs": [
+    ".cache/final-fast.log",
+    ".cache/final-unused.log",
+    ".cache/final-health.log",
+    ".cache/business.log",
+    ".cache/business-retry.log",
+    ".cache/full-e2e.log",
+    ".cache/preview-test.log",
+    ".cache/live.log"
+  ],
+  "preview_evidence": ".cache/review-verified.png",
+  "preview_url": "http://127.0.0.1:59805/review/focus",
+  "risks": "无已知功能阻塞。项目既有 6 个机型条件跳过已记录。样例预览使用仓库测试后端和内存数据，仅供本次验收，由宿主续期。远端 CI 待宿主发布草稿 PR 后按该 PR head SHA 触发并核对；本次无 CI 配置、本地 Action、Go、Rust 或数据迁移改动。",
+  "status": "ready_for_review",
+  "summary": "GH-51 在快捷新增弹窗增加默认勾选的「同时加入今日任务」。选择仅创建时写入所选项目任务池并显示项目名，不发送队列写入，今日列表及运行中的专注任务保持原状态。日常任务按既有规则自动出现，勾选时锁定加入今日，取消后恢复用户选择。新草稿恢复默认，队列失败以既有任务 ID 重试。修正此弹窗窄屏高级字段和按钮栏横向溢出。变动共 5 个文件：FocusQuickTaskDialog.tsx、project-task-create.css、FocusQuickTaskDialog.test.tsx、focus-quick-task.spec.ts、daily-tasks.spec.ts（同步弹窗标题定位）。",
+  "tests": "隔离 Node v24.22.3（CI 主版本 24）、项目 Playwright 1.59.1。最初 --check-only 退出 2，提示 native_browser_approval_required；原生审批通过。TMPDIR=\"$PWD/.cache/tmp\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" .cache/pw-env/bin/python .agent-run/browser_probe.py 退出 0，桌面和手机环境 smoke 均通过。 初始 npm test -- FocusQuickTaskDialog.test.tsx 退出 0（5 项）；最终 source .cache/env.sh && npm run verify:fast 退出 0，100 文件 430 项通过，含 6 项专项单测，生产构建通过。npm run typecheck:unused、npm run audit:health 各退出 0（779 文件）。git diff --check 退出 0。 首轮 source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs --project=chrome focus-quick-task.spec.ts daily-tasks.spec.ts 子进程退出 1，guard 退出 2，10 通过、1 失败（手机弹窗横向溢出）。修复操作栏负边距和高级字段列宽后，以 --retry-after-fix 复测 11/11，退出 0。 最终 source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs 退出 0，125 通过、0 失败、6 项按仓库既有 WebKit 机型条件跳过；专项桌面及 390×844 业务均执行。预览前台参数经 .cache/check-preview.py 试跑退出 0，托管后 .cache/check-preview.py --live 以新会话验证退出 0。"
+}
