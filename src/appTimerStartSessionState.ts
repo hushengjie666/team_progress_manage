@@ -32,6 +32,7 @@ export const prepareTimerStageInState = (
   mode: SessionMode,
   taskId: string | undefined,
   timestamp: string,
+  lastFocusTaskId?: string,
 ): AppState => {
   const speedMultiplier = timerSpeedMultiplierForSettings(state.settings);
   const normalizedSpeedMultiplier = normalizeTimerSpeedMultiplier(speedMultiplier);
@@ -40,6 +41,7 @@ export const prepareTimerStageInState = (
     ...state,
     activeTimer: {
       sessionId: uid("prepared_session"),
+      lastFocusTaskId,
       taskId,
       mode,
       duration,
@@ -106,6 +108,7 @@ export const startTimerInState = (
   const workSession: WorkSession | undefined = mode === "focus" && taskId
     ? {
         id: options.workSessionId ?? uid("work_session"),
+        ownerAccountId: state.auth.account?.id,
         taskId,
         executorMemberId,
         focusSessionId: session.id,
@@ -144,6 +147,8 @@ export const startTimerInState = (
       : stateWithPlan.executionSignals,
     activeTimer: {
       sessionId: session.id,
+      lastFocusTaskId: mode === "focus" ? undefined : state.activeTimer?.mode === "focus"
+        ? state.activeTimer.taskId : state.activeTimer?.lastFocusTaskId,
       taskId,
       workSessionId: workSession?.id,
       mode,

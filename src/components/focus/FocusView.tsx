@@ -12,6 +12,7 @@ export function FocusView(props: {
   currentTask?: Task;
   committedTasks: Task[];
   beginTimer: (mode: SessionMode, taskId?: string) => Promise<void>;
+  selectFocusTask: (taskId: string) => void;
   toggleTimer: () => void;
   resetTimer: () => void;
   finishTimer: (outcome: SessionOutcome) => Promise<void>;
@@ -20,8 +21,9 @@ export function FocusView(props: {
   quickTaskButton: ReactNode;
 }) {
   const { state, currentTask, committedTasks } = props;
-  const active = state.activeTimer;
-  const activeTaskId = active?.taskId;
+  const timer = state.activeTimer;
+  const active = timer?.prepared && timer.mode === "focus" ? { ...timer, taskId: currentTask?.id } : timer;
+  const activeTaskId = active?.prepared ? undefined : active?.taskId;
   const todayWorkTasks = buildFocusTaskList(committedTasks);
   const groupedWorkTasks = groupFocusTasksByProject(todayWorkTasks);
   const currentTaskOutsideTodayList = Boolean(currentTask && !todayWorkTasks.some((task) => task.id === currentTask.id));
@@ -56,6 +58,7 @@ export function FocusView(props: {
 
       <aside className="focus-side">
         <FocusTaskList
+          selectTask={!active || (active.prepared && active.mode === "focus") ? props.selectFocusTask : undefined}
           groups={groupedWorkTasks}
           completionLabel={(task) => focusCompletionLabel(state, task)}
           completeTask={props.completeTask}

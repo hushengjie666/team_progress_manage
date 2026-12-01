@@ -29,9 +29,11 @@ export const endActiveWorkSessionsForTaskInState = (
   taskId: string,
   timestamp: string,
   reason = "removed_from_today",
+  sessionIds?: ReadonlySet<string>,
 ): AppState =>
   endWorkSessionsForTaskInState(state, taskId, timestamp, {
     reason,
+    sessionIds,
     activeTimerWorkSessionId: state.activeTimer?.workSessionId,
     activeTimerTotalPausedSeconds: state.activeTimer?.totalPausedSeconds,
     clearActiveTimer: true,

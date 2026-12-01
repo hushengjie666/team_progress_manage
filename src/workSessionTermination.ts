@@ -54,6 +54,7 @@ export const endActiveWorkSessionsForTaskInState = (
   timestamp: string,
   options: {
     reason?: string;
+    sessionIds?: ReadonlySet<string>;
     source?: ExecutionSignalSource;
     activeTimerWorkSessionId?: string;
     activeTimerTotalPausedSeconds?: number;
@@ -62,9 +63,13 @@ export const endActiveWorkSessionsForTaskInState = (
   } = {},
 ): AppState => {
   const sessionsToEnd = state.workSessions.filter(
-    (session) => session.taskId === taskId && (session.status === "active" || session.status === "paused"),
+    (session) => session.taskId === taskId && (session.status === "active" || session.status === "paused") &&
+      (!options.sessionIds || options.sessionIds.has(session.id)),
   );
-  const shouldClearActiveTimer = options.clearActiveTimer && state.activeTimer?.taskId === taskId;
+  const active = state.activeTimer;
+  const shouldClearActiveTimer = options.clearActiveTimer && active?.taskId === taskId &&
+    (!options.sessionIds || sessionsToEnd.some((session) =>
+      active.workSessionId ? session.id === active.workSessionId : session.focusSessionId === active.sessionId));
   if (sessionsToEnd.length === 0 && !shouldClearActiveTimer) return state;
 
   const endedSessionIds = new Set(sessionsToEnd.map((session) => session.id));

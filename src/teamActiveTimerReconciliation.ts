@@ -1,3 +1,4 @@
+import { workSessionBelongsToCurrentUser } from "./workSessionQueries";
 import { restoreTimer } from "./timerCalculations";
 import { normalizeTimerSpeedMultiplier, timerSpeedMultiplierForSettings } from "./timerSpeed";
 import type { ActiveTimer, AppState, Settings, WorkSession } from "./types";
@@ -10,11 +11,10 @@ const parsedTime = (value: string | undefined, fallback: number) => {
 const runningStatus = (session: WorkSession) => session.status === "active";
 
 const activeWorkSessionsForAccount = (state: AppState) => {
-  const accountId = state.auth.account?.id;
   return state.workSessions
     .filter((session) =>
       (session.status === "active" || session.status === "paused") &&
-      (!accountId || session.ownerAccountId === accountId),
+      workSessionBelongsToCurrentUser(state, session),
     )
     .sort((left, right) => parsedTime(right.startedAt, 0) - parsedTime(left.startedAt, 0));
 };
@@ -100,7 +100,7 @@ export const reconcileTeamActiveTimerAfterDelta = (
   if (active?.workSessionId) {
     if (!changedWorkSessionIds.has(active.workSessionId)) return active;
     const session = merged.workSessions.find((item) => item.id === active.workSessionId);
-    if (!session || session.status === "ended") return recoverReplacement();
+    if (!session || session.status === "ended" || !workSessionBelongsToCurrentUser(merged, session)) return recoverReplacement();
     return timerFromWorkSession(merged, merged.settings, session, local, serverTime, now);
   }
   if (changedWorkSessionIds.size === 0) return active;

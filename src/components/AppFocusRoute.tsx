@@ -11,6 +11,7 @@ export function AppFocusRoute({ view, shellState, taskActions, focusActions }: A
       state={state}
       currentTask={currentTask}
       committedTasks={focusCommittedTasks}
+      selectFocusTask={focusActions.selectFocusTask}
       beginTimer={focusActions.beginTimer}
       toggleTimer={focusActions.toggleTimer}
       resetTimer={focusActions.resetTimer}

@@ -58,6 +58,8 @@ export function App() {
   const timerReminder = useTimerReminder(state, stateRef, () => loadedRuntimesRef.current?.focusActions.toggleTimer());
   useAppLifecycleHooks({
     onTimerExpired: timerReminder.expired,
+    selectedWorkspaceId,
+    preferredFocusTaskId,
     state,
     loaded,
     toast,
@@ -137,7 +139,7 @@ export function App() {
     runTeamCommand,
   }) : null, [
     authenticated, updateState, runTeamCommand, state?.auth.workspaces, state?.auth.workspace,
-    appShell.tab, appShell.workspaceMode, selectedProjectId, selectedWorkspaceId,
+    appShell.tab, appShell.workspaceMode, selectedProjectId, selectedWorkspaceId, preferredFocusTaskId,
     appShell.draft, selectedTaskId, appShell.pendingDeleteTask, appShell.deletedTaskSnapshot,
     appShell.pendingSplit, appShell.quickNote, appShell.quickProjectDraft,
     workspaceModel?.projectOverviewCards[0]?.projectId, appViewModel.currentTask?.id, appViewModel.focusCommittedTasks[0]?.id,

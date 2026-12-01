@@ -1,5 +1,6 @@
 import { sortedByUpdatedAt } from "./workSessionSignals";
-import type { AppState } from "./types";
+import { resolveMemberIdForProject } from "./memberIdentity";
+import type { AppState, WorkSession } from "./types";
 
 export const latestActiveOrPausedWorkSession = (state: AppState, taskId?: string, workSessionId?: string) =>
   sortedByUpdatedAt(state.workSessions)
@@ -8,3 +9,14 @@ export const latestActiveOrPausedWorkSession = (state: AppState, taskId?: string
 
 export const activeWorkSessionForExecutor = (state: AppState, executorMemberId?: string) =>
   state.workSessions.find((session) => (session.status === "active" || session.status === "paused") && session.executorMemberId === executorMemberId);
+
+export function workSessionBelongsToCurrentUser(state: AppState, session: WorkSession) {
+  if (session.ownerAccountId) return session.ownerAccountId === state.auth.account?.id;
+  if (session.executorMemberId) {
+    const task = state.tasks.find((item) => item.id === session.taskId);
+    return Boolean(task && resolveMemberIdForProject(state, task.projectId) === session.executorMemberId);
+  }
+  const timer = state.activeTimer;
+  return timer?.mode === "focus" && !timer.prepared && timer.taskId === session.taskId &&
+    (timer.workSessionId ? timer.workSessionId === session.id : timer.sessionId === session.focusSessionId);
+}

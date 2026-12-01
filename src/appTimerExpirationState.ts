@@ -1,6 +1,7 @@
 import { calculateRemaining, nextBreakMode, restoreTimer } from "./domain";
 import type { AppState } from "./types";
-import { nowIso } from "./appClock";
+import { nextExecutableFocusTask, todayFocusQueue } from "./workbenchFocusModel";
+import { localDateForTimestamp, nowIso } from "./appClock";
 import { endSessionInState } from "./appTimerEndSessionState";
 import { prepareTimerStageInState } from "./appTimerStartSessionState";
 
@@ -9,14 +10,17 @@ export const shouldFinishExpiredTimerInState = (state: AppState, timestamp = now
   return Boolean(active?.pendingSettlement === "pending" || (active?.isRunning && calculateRemaining(active, new Date(timestamp)) <= 0));
 };
 
-export const finishExpiredTimerInState = (state: AppState, timestamp = nowIso()): AppState => {
+export const finishExpiredTimerInState = (
+  state: AppState, timestamp = nowIso(), preferredFocusTaskId?: string | null, selectedWorkspaceId?: string | null,
+): AppState => {
   const active = state.activeTimer;
   if (!active) return state;
   const ended = endSessionInState(state, "completed", timestamp);
   if (active.mode === "focus") {
-    return prepareTimerStageInState(ended, nextBreakMode(ended), undefined, timestamp);
+    return prepareTimerStageInState(ended, nextBreakMode(ended), undefined, timestamp, active.taskId);
   }
-  const nextTask = ended.tasks.find((task) => task.status === "committed" || task.status === "in_progress");
+  const queue = todayFocusQueue(ended, selectedWorkspaceId, localDateForTimestamp(timestamp));
+  const nextTask = nextExecutableFocusTask(queue, active.lastFocusTaskId, preferredFocusTaskId);
   return prepareTimerStageInState(ended, "focus", nextTask?.id, timestamp);
 };
 
