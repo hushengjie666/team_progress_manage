@@ -29,7 +29,7 @@ const openQuotes = async (page: Page) => {
 };
 const entries = (page: Page) => quotePanel(page).getByRole("list", { name: "名言列表" }).getByRole("listitem");
 
-test("shows only the daily quote in one line above uninterrupted focus controls", async ({ page, isMobile }, testInfo) => {
+test("shows the daily quote above uninterrupted focus controls", async ({ page, isMobile }, testInfo) => {
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 820 });
   const state = authenticatedState();
   state.settings.longBreakEvery = 1;
@@ -73,9 +73,8 @@ test("shows only the daily quote in one line above uninterrupted focus controls"
   await expect(bar.locator(":scope > *")).toHaveText(["每日一句", initial]);
   await expect(bar.locator("button, a, [tabindex]")).toHaveCount(0);
   await expect(text).toHaveAttribute("title", initial);
-  await expect(text).toHaveCSS("white-space", "nowrap");
+  await expect(text).toHaveCSS("white-space", "pre-line");
   if (!isMobile) {
-    await expect(text).toHaveCSS("font-size", "20px");
     await expect(text).toHaveCSS("font-weight", "700");
     const [quote, body, label, task, orbit, controls, modes, sidebar] = await Promise.all(
       [bar, text, bar.locator(".focus-quote-label"), page.locator(".focus-current-panel"), page.locator(".focus-orbit"),
@@ -113,35 +112,51 @@ test("shows only the daily quote in one line above uninterrupted focus controls"
   await expect(text).toHaveText(initial);
 });
 
-test("truncates an 80-character quote without a current task and keeps the full text in the title", async ({ page, isMobile }, testInfo) => {
-  if (!isMobile) await page.setViewportSize({ width: 1280, height: 820 });
-  const state = authenticatedState();
-  state.tasks = [];
-  state.dailyPlans = [];
-  const longText = "专注做好眼前的事".repeat(10);
-  const dailyQuotes: DailyQuoteSettings = {
-    ...defaultQuoteSettings("UTC"),
-    disabled: builtInQuotes.map(({ id }) => id),
-    custom: [{ id: "custom-long-sample", text: longText, author: "验收作者", source: "验收出处", url: "" }],
-  };
-  await openApp(page, state);
-  await page.route(`${MOCK_SERVER}/settings`, (route) => route.fulfill({ json: { settings: { dailyQuotes } } }));
-  await page.reload();
-  await startWork(page);
-
-  const bar = quoteBar(page);
-  const text = quoteText(page);
-  await expect(page.locator(".focus-current-panel")).toContainText("工作队列为空");
-  await expect(bar.locator(":scope > *")).toHaveText(["每日一句", longText]);
-  await expect(bar.locator("button, a, [tabindex]")).toHaveCount(0);
-  await expect(text).toHaveAttribute("title", longText);
-  await expect(text).toHaveCSS("text-overflow", "ellipsis");
-  await expect(text).toHaveCSS("overflow", "hidden");
-  expect(await text.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
-  expect((await bar.boundingBox())!.height).toBe(78);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
-  await page.screenshot({ path: testInfo.outputPath("daily-quote-long.png"), fullPage: isMobile });
-});
+for (const viewport of [{ width: 1280, height: 800 }, { width: 1365, height: 900 }, { width: 390, height: 844 }]) {
+  test(`wraps regular quotes and opens only clipped text at ${viewport.width}px`, async ({ page }, info) => {
+    await page.setViewportSize(viewport);
+    const regular = "专注于眼前这一件事，给自己一点时间，让每一次小小的进步都成为明天继续前行的力量。";
+    const paragraph = [regular.slice(0, 11), regular.slice(11, 22), regular.slice(22, 33), regular.slice(33)].join("\n");
+    const dailyQuotes: DailyQuoteSettings = {
+      ...defaultQuoteSettings("UTC"), disabled: builtInQuotes.map(({ id }) => id),
+      custom: [regular, paragraph + "继续。"].map((text, index) => ({
+        id: "custom-wrap-" + index, text, author: "验收作者", source: "", url: "",
+      })),
+    };
+    await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
+    const state = authenticatedState();
+    state.tasks[0].title = "整理下个阶段的任务与验收材料".repeat(12);
+    await openApp(page, state);
+    await page.route(`${MOCK_SERVER}/settings`, route => route.fulfill({ json: { settings: { dailyQuotes } } }));
+    await page.reload();
+    await startWork(page);
+    const body = quoteText(page);
+    const expand = quoteBar(page).getByRole("button", { name: "展开全文" });
+    await expect(body).toHaveText(regular);
+    expect(await body.evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await expect(expand).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath("regular-quote.png") });
+    const regularBounds = await page.locator(".focus-orbit").boundingBox();
+    await page.clock.fastForward(86_400_000);
+    await expect(expand).toBeVisible();
+    const orbit = page.locator(".focus-orbit");
+    const bounds = await orbit.boundingBox();
+    if (viewport.width > 1180) expect(bounds).toEqual(regularBounds);
+    await expand.press("Enter");
+    const details = page.getByRole("dialog", { name: "名言全文与出处" });
+    await expect(details.locator("blockquote")).toHaveText(dailyQuotes.custom[1].text);
+    expect(await orbit.boundingBox()).toEqual(bounds);
+    await page.screenshot({ path: info.outputPath("expanded-quote.png") });
+    await page.keyboard.press("Escape");
+    await expect(expand).toBeFocused();
+    await expand.click();
+    await page.clock.fastForward(86_400_000);
+    await expect(details).toHaveCount(0);
+    await expect(body).toHaveText(regular);
+    await expect(expand).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  });
+}
 
 test("a regular member can find, edit, disable, restore and delete personal quotes", async ({ page }, testInfo) => {
   test.setTimeout(60_000);
