@@ -67,6 +67,10 @@ function AppRoutes({
   const { setTab } = shellState;
   const beginFocus = (taskId: string) => {
     setTab("focus");
+    const active = view.state.activeTimer;
+    if (tab === "workspace" && active?.taskId === taskId && active.mode === "focus" && !active.isRunning && !active.prepared) {
+      return;
+    }
     void focusActions.beginTimer("focus", taskId);
   };
 
