@@ -97,7 +97,6 @@ export function WorkspaceWorkbenchColumns({
         onDelete={deleteTask}
         onSelect={selectTask}
         onSplit={splitTask}
-        activeTimer={activeTimer}
       />
 
       <TaskColumn
