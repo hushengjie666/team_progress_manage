@@ -1,0 +1,59 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "打开后在「我的任务」找到「复核 GH-56 任务操作」。确认暂停时工作队列卡片显示「开始」。点击后在专注面板确认原倒计时仍暂停，并可点击「继续」。",
+      "暂停后从队列将样例任务移回活动清单，确认卡片无「已暂停」，点击「加入队列」确认它返回工作队列。"
+    ],
+    "kind": "preview"
+  },
+  "browser_smoke": {
+    "artifacts": [
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png",
+      ".agent-run/browser-smoke/result.json"
+    ],
+    "command": "env PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py",
+    "exit_code": 0,
+    "status": "passed"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/final-e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-pool.png",
+      ".cache/final-e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-queue.png",
+      ".cache/final-e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-pool.png",
+      ".cache/final-e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-queue.png",
+      ".cache/final-e2e-report.json"
+    ],
+    "command": "env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" GH56_E2E_OUTPUT=.cache/final-e2e PLAYWRIGHT_JSON_OUTPUT_FILE=.cache/final-e2e-report.json .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs --workers=6 --reporter=json",
+    "desktop": "passed",
+    "exit_code": 0,
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "changed_files": [
+    "src/components/AppAuthenticatedShellRoutes.tsx",
+    "src/components/workspace/WorkbenchTaskActions.tsx",
+    "src/components/workspace/WorkbenchTaskCard.tsx",
+    "src/components/workspace/WorkbenchTaskSummary.tsx",
+    "src/components/workspace/WorkspaceWorkbenchColumns.tsx",
+    "src/components/workspace/WorkbenchTaskCard.test.tsx",
+    "tests/e2e/workbench-timer-actions.spec.ts"
+  ],
+  "local_tests_passed": true,
+  "preview_verification": {
+    "artifacts": [
+      ".cache/preview-evidence/desktop.png",
+      ".cache/preview-evidence/mobile.png"
+    ],
+    "command": "env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/check-gh56-preview.mjs http://127.0.0.1:64312/gh-56",
+    "exit_code": 0,
+    "status": "passed",
+    "url": "http://127.0.0.1:64312/gh-56"
+  },
+  "risks": "现有悬浮迷你计时器在窄屏可能遮挡队列末项，手机验收样例有两项任务并滚动到可点击区域。专注页「今日任务」仍按当前任务展示「执行中」，相关文件在 AD-019 范围内。专注面板和迷你计时器做了实测，菜单栏状态走已有单元覆盖，未打开 macOS 原生托盘。宿主负责暂存、提交、发布草稿 PR、续期本轮预览并验证实际推送 SHA 的 CI。",
+  "status": "ready_for_review",
+  "summary": "工作台任务卡片移除「已暂停」徽章和死标签。活动清单始终提供可点击的「加入队列」。工作队列只有本任务的专注倒计时运行时显示「执行中」，暂停及准备态恢复「开始」。从工作队列打开已经暂停的同一任务保留当前番茄和剩余时长，可在专注面板或迷你计时器继续。已核对 AD-017、AD-018、AD-019 三个待验收 PR，修改文件零交集。",
+  "test_history": "预检退出 2（native_browser_approval_required），原生审批通过后 smoke 退出 0。首次业务启动因嵌套 npm 脚本吞掉隔离配置而中断（130），关闭误起 Vite 后改为直接调用项目 test:e2e。中间两轮业务测试记录到悬浮计时器覆盖末项，改为使用两项队列、明确滚动并核验批准流程中的一次移回。证据 .cache/gh56-first-mobile-trace.zip 与 .cache/gh56-repeat-move-desktop-trace.zip。",
+  "tests": "Node v24.23.0 与 CI 的 Node 24 一致。npm test -- WorkbenchTaskCard.test.tsx desktopTimerStatus.test.ts 退出 0，20 项通过。最终 npm run verify:fast 退出 0，100 个测试文件、431 项测试通过并构建成功。npm run typecheck:unused、npm run audit:health、git diff --check 均退出 0。最终 Chromium headless shell 和 WebKit 完整回归退出 0，125 项通过、6 项按用例条件跳过。桌面、手机各通过 1 项 GH-56 业务用例。"
+}

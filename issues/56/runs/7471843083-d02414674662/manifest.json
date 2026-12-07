@@ -1,0 +1,59 @@
+{
+  "approval_comment_id": 7471817135,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "f0257e96f7392f655f00712cefb8d3878cb21072f47c522456774de3ad86adbb",
+      "size": 8504
+    },
+    "checkpoint.json": {
+      "sha256": "db8d04fb7e3493e7f3f765e5e9873cefabc7e61d6ef89cb6e6e870e5ef3492e6",
+      "size": 294
+    },
+    "context.json": {
+      "sha256": "a366c684e5de9e15273420c25b16035fa34190015b56ca4fc8421a807c15dd06",
+      "size": 1057
+    },
+    "handoff.json": {
+      "sha256": "357e664c5a0e611302336811cf852ca64bbb9e4649a4c3113a4a1f938fa3cda1",
+      "size": 4818
+    },
+    "input.json": {
+      "sha256": "f4bb0942f5d6ba7922bdaae50e0a291364e6f3edaf01e9e32f920a34f8271bb3",
+      "size": 978
+    }
+  },
+  "head_sha": "704a75ca158033ba67400d181813bc25d018a899",
+  "issue_number": 56,
+  "omitted": [
+    {
+      "path": ".cache/final-e2e-report.json",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-queue.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/final-e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-queue.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-07T04:45:38+00:00",
+  "revision": 1,
+  "run_id": "7471843083-d02414674662",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "f0257e96f7392f655f00712cefb8d3878cb21072f47c522456774de3ad86adbb",
+  "start_comment_id": 7471843083,
+  "status": "ready_for_review"
+}
