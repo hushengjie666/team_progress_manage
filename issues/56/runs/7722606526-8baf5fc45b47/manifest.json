@@ -1,0 +1,59 @@
+{
+  "approval_comment_id": 7471817135,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "f0257e96f7392f655f00712cefb8d3878cb21072f47c522456774de3ad86adbb",
+      "size": 8504
+    },
+    "checkpoint.json": {
+      "sha256": "db8d04fb7e3493e7f3f765e5e9873cefabc7e61d6ef89cb6e6e870e5ef3492e6",
+      "size": 294
+    },
+    "context.json": {
+      "sha256": "487741bbd4558f01085bf92c784f8457a1a48720dc6a3e11100819b092d70cb0",
+      "size": 1572
+    },
+    "handoff.json": {
+      "sha256": "6bf11ee300a02c87424c9efc04257535aa329482022532ff620eb0e6a80a0035",
+      "size": 6381
+    },
+    "input.json": {
+      "sha256": "f110fdfe21a3f59ab8d0bf9b8d5fe208f470dde8fbd0e5ee464aac3efb26236d",
+      "size": 1493
+    }
+  },
+  "head_sha": "704a75ca158033ba67400d181813bc25d018a899",
+  "issue_number": 56,
+  "omitted": [
+    {
+      "path": ".cache/review56/report.json",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/review56/e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/review56/e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-queue.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/review56/e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/review56/e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-queue.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-15T03:49:19+00:00",
+  "revision": 1,
+  "run_id": "7722606526-8baf5fc45b47",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "f0257e96f7392f655f00712cefb8d3878cb21072f47c522456774de3ad86adbb",
+  "start_comment_id": 7722606526,
+  "status": "ready_for_review"
+}

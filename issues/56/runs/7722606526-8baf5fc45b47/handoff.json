@@ -1,0 +1,54 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "在「我的任务」查看「复核 GH-56 任务操作」，确认卡片无「已暂停」且「开始」可点，进入专注页后仍可继续原倒计时。",
+      "暂停后将任务移回活动清单，再点「加入队列」。确认卡片可操作，点迷你计时器「继续」后队列显示「执行中」。"
+    ],
+    "kind": "preview"
+  },
+  "browser_smoke": {
+    "artifacts": [
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ],
+    "command": "env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py",
+    "exit_code": 0,
+    "status": "passed"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/review56/e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-pool.png",
+      ".cache/review56/e2e/workbench-timer-actions-de-7c6ed-d-a-paused-or-running-timer-chrome/desktop-queue.png",
+      ".cache/review56/e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-pool.png",
+      ".cache/review56/e2e/workbench-timer-actions-mo-57b82-d-a-paused-or-running-timer-chrome/mobile-queue.png",
+      ".cache/review56/report.json"
+    ],
+    "command": "env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" GH56_E2E_OUTPUT=.cache/review56/e2e PLAYWRIGHT_JSON_OUTPUT_FILE=.cache/review56/report.json .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs workbench-timer-actions.spec.ts --workers=2 --reporter=json",
+    "desktop": "passed",
+    "exit_code": 0,
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "local_tests_passed": true,
+  "preview_verification": {
+    "artifacts": [
+      ".cache/review56/restored/desktop-pool.png",
+      ".cache/review56/restored/desktop-running.png",
+      ".cache/review56/restored/desktop.png",
+      ".cache/review56/restored/mobile-pool.png",
+      ".cache/review56/restored/mobile-running.png",
+      ".cache/review56/restored/mobile.png",
+      ".cache/review56/restart-34847.json"
+    ],
+    "command": "env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/review56/check.mjs http://127.0.0.1:56970/gh-56 restored",
+    "exit_code": 0,
+    "start_command": "env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" python3 .agent-run/review_preview.py start --route /gh-56 -- .cache/node-runtime/node_modules/.bin/node .cache/review56/sample.mjs \"{bind}\" \"{port}\"",
+    "status": "passed",
+    "url": "http://127.0.0.1:56970/gh-56"
+  },
+  "risks": "预览使用隔离内存样例，重启重置。监督进程已启动三次，后续如需再次恢复由宿主按本轮 verified_argv 恢复并续期。仅复测 PR #57 当前 HEAD，未合入 origin/main 新增的 #55；本轮未重跑其他 E2E 或原生托盘。窄屏迷你计时器可能遮挡末项，可滚动查看。未更改 CI、Go、数据库或存储结构。",
+  "status": "ready_for_review",
+  "summary": "复用草稿 PR #57 的 704a75c，本轮仅在 .cache/review56 重建自动登录的暂停计时样例、隔离实时连接和预览证据，未修改跟踪文件。已登记本轮可恢复命令，重启后双端复验工作队列暂停时可开始、活动清单可加入队列、计时可继续且运行中显示执行中。",
+  "tests": "Node v24.23.0 对齐 CI Node 24。npm run verify:fast 退出 0（100 文件 431 项及构建），npm run typecheck:unused、npm run audit:health、git diff HEAD^ HEAD --check 均退出 0。env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --check-only 退出 2 native_browser_approval_required，获批后 smoke 退出 0。env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" GH56_E2E_OUTPUT=.cache/review56/e2e PLAYWRIGHT_JSON_OUTPUT_FILE=.cache/review56/report.json .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs workbench-timer-actions.spec.ts --workers=2 --reporter=json 退出 0，桌面和手机 2/2。env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/review56/check.mjs http://127.0.0.1:56970/gh-56 initial 子命令退出 1，探针退出 2，样例 /app/events/ticket 404。补齐样例票据和 WebSocket 后 env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --retry-after-fix \"Added isolated events ticket and WebSocket listener to preview\" --run node .cache/review56/check.mjs http://127.0.0.1:56970/gh-56 fixed 退出 0。env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" python3 .cache/review56/restart.py 退出 0，重启前后 PID 34847 → 34991，env PATH=\"$PWD/.cache/node-runtime/node_modules/.bin:$PATH\" npm_config_cache=\"$PWD/.cache/npm\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.cache/autodev-browsers\" TMPDIR=\"$PWD/.cache/tmp\" .cache/browser-python/bin/python .agent-run/browser_probe.py --run node .cache/review56/check.mjs http://127.0.0.1:56970/gh-56 restored 退出 0。"
+}

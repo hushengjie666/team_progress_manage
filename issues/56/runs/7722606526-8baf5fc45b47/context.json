@@ -1,0 +1,35 @@
+{
+  "allowed_actions": [
+    "implement",
+    "test",
+    "commit",
+    "push",
+    "draft_pr"
+  ],
+  "approval_comment_id": 7471817135,
+  "base_branch": "main",
+  "branch": "agent/issue-56",
+  "completed": true,
+  "engineering_paths": [],
+  "head_sha": "704a75ca158033ba67400d181813bc25d018a899",
+  "initialization_paths": [],
+  "issue_number": 56,
+  "issue_url": "https://github.com/hushengjie666/team_progress_manage/issues/56",
+  "open_prs": [
+    57
+  ],
+  "protocol": "autodev.issue/v2",
+  "publisher_login": "hushengjie666",
+  "reopen_pr": null,
+  "review_preview_lan_host": null,
+  "revision": 1,
+  "run_id": "7722606526-8baf5fc45b47",
+  "spec_sha256": "f0257e96f7392f655f00712cefb8d3878cb21072f47c522456774de3ad86adbb",
+  "start_comment_id": 7722606526,
+  "start_confirmation": "用户回复「1」（选择：继续返工 AD-018 和 AD-020）。本回合仅处理 AD-020 原范围验收入口，复用 PR #57 和已有成果，不扩展业务功能。预览已停止且缺少本轮授权恢复命令。请重建隔离样例，按 AutoDev 规范在本轮工作区 .cache/ 内用 review_preview.py 验证可恢复启动命令并交接，核对实际入口可用及重启恢复，不覆盖其他任务配置。复验暂停计时后活动清单与工作队列卡片状态及按钮可操作、计时可继续，提供可操作入口和证据。",
+  "started_at": 1797306294,
+  "verification": {
+    "browser_required": true,
+    "reason": "Web 项目默认执行桌面/手机浏览器业务自动化验证；无浏览器界面的项目记录不适用原因。"
+  }
+}
