@@ -64,7 +64,7 @@ export function FocusQuickTaskDialog({ state, projects, defaultWorkspaceId, defa
   }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(recovery ? "任务已创建，但未加入今日队列。点击重试即可继续，不会重复创建任务。" : "");
-  const [joinToday, setJoinToday] = useState(true);
+  const [joinToday, setJoinToday] = useState(false);
   const includeToday = joinToday || Boolean(draft.isDaily) || Boolean(recovery);
   const [notice, setNotice] = useState<{ message: string; dismiss: () => void }>();
   useEffect(() => {

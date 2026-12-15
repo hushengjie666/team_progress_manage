@@ -14,11 +14,11 @@ const actions = () => ({
 });
 
 describe("focus quick task", () => {
-  it("offers joining today by default", () => {
+  it("defaults to creating only in the project", () => {
     const html = renderToStaticMarkup(<FocusQuickTaskDialog state={state} projects={state.projects}
       taskActions={actions()} onClose={vi.fn()} onQueueFailure={vi.fn()} />);
-    expect(html).toMatch(/<input type="checkbox" checked=""\/>同时加入今日任务/);
-    expect(html).toContain("创建并加入今日");
+    expect(html).toMatch(/<input type="checkbox"\/>同时加入今日任务/);
+    expect(html).toContain("仅创建到项目");
   });
 
   it("locks the today choice and explains why for a daily draft", () => {

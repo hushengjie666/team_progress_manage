@@ -22,6 +22,7 @@ test("creates a configured task in another project and joins today without chang
   await page.getByLabel("页面导航").getByRole("button", { name: "开始工作" }).click();
   await page.getByRole("button", { name: "快捷新增今日任务" }).click();
   const dialog = page.getByRole("dialog", { name: "新增任务" });
+  await dialog.getByLabel("同时加入今日任务").check();
   await expect(dialog.getByRole("button", { name: "创建并加入今日" })).toBeDisabled();
   await expect(dialog.getByLabel("所属工作区")).toHaveValue("workspace_e2e");
   await expect(dialog.getByLabel("所属项目").locator("option")).toHaveCount(1);
@@ -70,6 +71,8 @@ test("allows switching away from a workspace without available projects and pres
   await expect(dialog.getByLabel("所属工作区")).toHaveValue("workspace_private_account_owner");
   await expect(dialog.getByText("该工作区暂无可用项目，请切换工作区或先创建项目。")).toBeVisible();
   await expect(dialog.getByLabel("所属项目")).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "仅创建到项目" })).toBeDisabled();
+  await dialog.getByLabel("同时加入今日任务").check();
   await expect(dialog.getByRole("button", { name: "创建并加入今日" })).toBeDisabled();
   await dialog.getByLabel("所属工作区").selectOption("workspace_e2e");
   await dialog.getByLabel("标题", { exact: true }).fill("切换工作区后保留的草稿");
@@ -97,6 +100,7 @@ test("keeps the draft when task creation fails and allows retry", async ({ page 
   await page.getByLabel("页面导航").getByRole("button", { name: "开始工作" }).click();
   await page.getByRole("button", { name: "快捷新增今日任务" }).click();
   const dialog = page.getByRole("dialog", { name: "新增任务" });
+  await dialog.getByLabel("同时加入今日任务").check();
   await dialog.getByLabel("标题", { exact: true }).fill("保存失败后重试的任务");
   await page.route(`${MOCK_SERVER}/tasks?**`, (route) => route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "测试保存失败" }) }));
   await dialog.getByRole("button", { name: "创建并加入今日" }).click();
@@ -118,6 +122,7 @@ test("retries a failed queue addition without creating the task twice", async ({
   await page.getByLabel("页面导航").getByRole("button", { name: "开始工作" }).click();
   await page.getByRole("button", { name: "快捷新增今日任务" }).click();
   const dialog = page.getByRole("dialog", { name: "新增任务" });
+  await dialog.getByLabel("同时加入今日任务").check();
   await dialog.getByLabel("标题", { exact: true }).fill("只创建一次的今日任务");
   await page.route(`${MOCK_SERVER}/daily-plans/**`, (route) => route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "测试队列保存失败" }) }));
   await dialog.getByRole("button", { name: "创建并加入今日" }).click();
@@ -149,6 +154,7 @@ test("closes the dialog and keeps the task usable while queue confirmation is de
   });
   await page.getByRole("button", { name: "快捷新增今日任务" }).click();
   const dialog = page.getByRole("dialog", { name: "新增任务" });
+  await dialog.getByLabel("同时加入今日任务").check();
   await dialog.getByLabel("标题", { exact: true }).fill("后台确认中的新任务");
   await dialog.getByRole("button", { name: "创建并加入今日" }).click();
   await writeStarted;
@@ -182,6 +188,7 @@ test("does not replace a new draft when an earlier background queue save fails",
   });
   await page.getByRole("button", { name: "快捷新增今日任务" }).click();
   const dialog = page.getByRole("dialog", { name: "新增任务" });
+  await dialog.getByLabel("同时加入今日任务").check();
   await dialog.getByLabel("标题", { exact: true }).fill("上一个后台保存的任务");
   await dialog.getByRole("button", { name: "创建并加入今日" }).click();
   await writeStarted;
@@ -214,7 +221,14 @@ for (const mobile of [false, true]) {
       const title = dialog.getByLabel("标题", { exact: true });
       const items = page.locator(".focus-todo-item");
       await add.click();
-      await expect(checkbox).toBeChecked();
+      const onlyCreate = dialog.getByRole("button", { name: "仅创建到项目" });
+      await expect(checkbox).not.toBeChecked();
+      await expect(onlyCreate).toBeDisabled();
+      await checkbox.check();
+      await expect(dialog.getByRole("button", { name: "创建并加入今日" })).toBeDisabled();
+      await checkbox.uncheck();
+      await expect(onlyCreate).toBeDisabled();
+      await checkbox.check();
       await title.fill("今天跟进的事项");
       await dialog.getByRole("button", { name: "创建并加入今日" }).click();
       await expect(items.filter({ hasText: "今天跟进的事项" })).toBeVisible();
@@ -224,10 +238,9 @@ for (const mobile of [false, true]) {
         if (request.method() !== "GET" && new URL(request.url()).pathname.startsWith("/daily-plans/")) queueWrites.push(request.url());
       });
       await add.click();
-      await checkbox.uncheck();
+      await expect(checkbox).not.toBeChecked();
       await dialog.getByLabel("所属工作区").selectOption("workspace_e2e");
       await expect(checkbox).not.toBeChecked();
-      const onlyCreate = dialog.getByRole("button", { name: "仅创建到项目" });
       await expect(onlyCreate).toBeDisabled();
       await title.fill("留给项目的想法");
       await dialog.getByRole("button", { name: "展开更多字段" }).click();
@@ -259,7 +272,7 @@ for (const mobile of [false, true]) {
       expect(tasks).toHaveLength(1);
       expect(tasks[0]).toMatchObject({ projectId: initial.projects[0].id, status: "pool" });
       await add.click();
-      await expect(checkbox).toBeChecked();
+      await expect(checkbox).not.toBeChecked();
       await dialog.getByRole("button", { name: "取消", exact: true }).click();
       await nav.getByRole("button", { name: "我的任务", exact: true }).click();
       const pool = page.locator(".task-column").filter({ has: page.getByRole("heading", { name: "活动清单" }) });
