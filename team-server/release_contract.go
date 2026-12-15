@@ -7,11 +7,11 @@ import (
 )
 
 const (
-	releaseVersion          = "0.2.21"
+	releaseVersion          = "0.2.22"
 	serverReleaseVersion        = "v" + releaseVersion
 	apiProtocolVersion      int64 = 2
-	databaseSchemaVersion   int64 = 24
-	minimumClientRelease    = "0.2.21"
+	databaseSchemaVersion   int64 = 25
+	minimumClientRelease    = "0.2.22"
 )
 
 func parseReleaseVersion(value string) ([3]int, bool) {

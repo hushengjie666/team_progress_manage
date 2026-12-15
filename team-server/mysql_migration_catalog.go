@@ -44,7 +44,8 @@ var migrationCatalog = []migrationDefinition{
 	{SchemaVersion: 21, ReleaseVersion: "v0.2.18", FileName: "00021_v0_2_18_noop.sql"},
 	{SchemaVersion: 22, ReleaseVersion: "v0.2.19", FileName: "00022_v0_2_19_noop.sql"},
 	{SchemaVersion: 23, ReleaseVersion: "v0.2.20", FileName: "00023_v0_2_20_noop.sql"},
-	{SchemaVersion: 24, ReleaseVersion: serverReleaseVersion, FileName: "00024_v0_2_21_noop.sql"},
+	{SchemaVersion: 24, ReleaseVersion: "v0.2.21", FileName: "00024_v0_2_21_noop.sql"},
+	{SchemaVersion: 25, ReleaseVersion: serverReleaseVersion, FileName: "00025_v0_2_22_noop.sql"},
 }
 
 func migrationForRelease(release string) (migrationDefinition, error) {

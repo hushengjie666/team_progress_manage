@@ -1,8 +1,8 @@
 export const releaseContract = {
-  releaseVersion: "0.2.21",
+  releaseVersion: "0.2.22",
   apiProtocolVersion: 2,
-  databaseSchemaVersion: 24,
-  minimumClientRelease: "0.2.21",
+  databaseSchemaVersion: 25,
+  minimumClientRelease: "0.2.22",
 } as const;
 
 export type ReleaseContract = typeof releaseContract;

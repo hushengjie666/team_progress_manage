@@ -3680,6 +3680,17 @@ var projectMemberIdentityIds = (state, currentMember = resolveCurrentMember(stat
   );
 };
 
+// src/workSessionQueries.ts
+function workSessionBelongsToCurrentUser(state, session) {
+  if (session.ownerAccountId) return session.ownerAccountId === state.auth.account?.id;
+  if (session.executorMemberId) {
+    const task = state.tasks.find((item) => item.id === session.taskId);
+    return Boolean(task && resolveMemberIdForProject(state, task.projectId) === session.executorMemberId);
+  }
+  const timer = state.activeTimer;
+  return timer?.mode === "focus" && !timer.prepared && timer.taskId === session.taskId && (timer.workSessionId ? timer.workSessionId === session.id : timer.sessionId === session.focusSessionId);
+}
+
 // src/teamProgressUtils.ts
 var cleanRoles = (roles) => roles.filter((role, index) => roles.indexOf(role) === index);
 var normalizedEmail2 = (email) => email?.trim().toLowerCase();
@@ -4492,10 +4503,10 @@ var bindAccountToMembers = (value, auth, timestamp = (/* @__PURE__ */ new Date()
 
 // src/releaseContract.ts
 var releaseContract = {
-  releaseVersion: "0.2.21",
+  releaseVersion: "0.2.22",
   apiProtocolVersion: 2,
-  databaseSchemaVersion: 24,
-  minimumClientRelease: "0.2.21"
+  databaseSchemaVersion: 25,
+  minimumClientRelease: "0.2.22"
 };
 
 // src/teamBackendHttp.ts
@@ -4964,9 +4975,8 @@ var parsedTime = (value, fallback) => {
 };
 var runningStatus = (session) => session.status === "active";
 var activeWorkSessionsForAccount = (state) => {
-  const accountId = state.auth.account?.id;
   return state.workSessions.filter(
-    (session) => (session.status === "active" || session.status === "paused") && (!accountId || session.ownerAccountId === accountId)
+    (session) => (session.status === "active" || session.status === "paused") && workSessionBelongsToCurrentUser(state, session)
   ).sort((left, right) => parsedTime(right.startedAt, 0) - parsedTime(left.startedAt, 0));
 };
 var timerFromWorkSession = (state, settings, session, local, serverTime, now3) => {
@@ -5019,7 +5029,7 @@ var reconcileTeamActiveTimerAfterDelta = (local, merged, changedWorkSessionIds, 
   if (active?.workSessionId) {
     if (!changedWorkSessionIds.has(active.workSessionId)) return active;
     const session = merged.workSessions.find((item) => item.id === active.workSessionId);
-    if (!session || session.status === "ended") return recoverReplacement();
+    if (!session || session.status === "ended" || !workSessionBelongsToCurrentUser(merged, session)) return recoverReplacement();
     return timerFromWorkSession(merged, merged.settings, session, local, serverTime, now3);
   }
   if (changedWorkSessionIds.size === 0) return active;
@@ -6849,7 +6859,7 @@ function registerWorkflowCommands(program2, runtime) {
 // cli/src/program.ts
 function createCliProgram(options = {}) {
   const program2 = new Command();
-  program2.name("timemanage").description("TimeManage CLI\uFF1A\u4E00\u6B21\u547D\u4EE4\u4E00\u6B21\u8FDE\u63A5\uFF0C\u4E0D\u542F\u52A8\u5E38\u9A7B\u670D\u52A1\u3002").version("0.2.21").option("--config <path>", "\u914D\u7F6E\u6587\u4EF6\u8DEF\u5F84").option("--server-url <url>", "\u8986\u76D6\u670D\u52A1\u5668\u5730\u5740").option("--email <account>", "\u8986\u76D6\u767B\u5F55\u8D26\u53F7").option("--password <password>", "\u8986\u76D6\u767B\u5F55\u5BC6\u7801").option("--device-id <id>", "\u8986\u76D6\u8BBE\u5907 ID").option("--json", "\u8F93\u51FA\u5B8C\u6574 JSON").showHelpAfterError();
+  program2.name("timemanage").description("TimeManage CLI\uFF1A\u4E00\u6B21\u547D\u4EE4\u4E00\u6B21\u8FDE\u63A5\uFF0C\u4E0D\u542F\u52A8\u5E38\u9A7B\u670D\u52A1\u3002").version("0.2.22").option("--config <path>", "\u914D\u7F6E\u6587\u4EF6\u8DEF\u5F84").option("--server-url <url>", "\u8986\u76D6\u670D\u52A1\u5668\u5730\u5740").option("--email <account>", "\u8986\u76D6\u767B\u5F55\u8D26\u53F7").option("--password <password>", "\u8986\u76D6\u767B\u5F55\u5BC6\u7801").option("--device-id <id>", "\u8986\u76D6\u8BBE\u5907 ID").option("--json", "\u8F93\u51FA\u5B8C\u6574 JSON").showHelpAfterError();
   let client = options.client;
   const runtime = {
     client: () => {
