@@ -36,7 +36,7 @@ export function ReminderCard({ data, desktop = false, onAction }: {
       </div>
       <p className="reminder-caption">{data.preview ? "提醒预览" : data.pet ? data.pet.name : "番茄计时"}</p>
       <h2 id="timer-reminder-title">{title}</h2>
-      {data.task && <p className="reminder-task">{celebration ? "刚刚完成" : "接下来"} · {data.task}</p>}
+      {data.task && <p className="reminder-task" title={data.task}>{celebration ? "刚刚完成" : "接下来"} · {data.task}</p>}
       <p className="reminder-detail">{data.preview && data.pet ? data.pet.name + "来陪你休息一下。" :
         celebration ? (data.progress ? "第 " + data.progress + " 个番茄已完成。" : "活动一下，给自己片刻休息。") : "休息好了，再专心一小会儿。"}
         {celebration && data.pet && !data.preview && " 每实际专注 1 分钟可获 1 枚金币。"}

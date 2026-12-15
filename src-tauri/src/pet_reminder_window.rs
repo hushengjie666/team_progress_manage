@@ -60,7 +60,7 @@ pub async fn show_pet_reminder(window: WebviewWindow, payload: Payload) -> Resul
                 WebviewUrl::App("index.html?window=pet-timer-reminder".into()),
             )
             .title("宠物计时提醒")
-            .inner_size(354.0, 378.0)
+            .inner_size(354.0, 452.0)
             .center()
             .resizable(false)
             .decorations(false)
