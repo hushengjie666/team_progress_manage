@@ -9,8 +9,7 @@ type WorkbenchTaskActionsProps = {
   actionLabel: string;
   actionIcon: React.ReactNode;
   isCompletedTask: boolean;
-  hasTimerState: boolean;
-  isPausedTask: boolean;
+  isRunningTask: boolean;
   canSubmitReview: boolean;
   onAction: (taskId: string) => void;
   onDelete?: (taskId: string) => void;
@@ -29,8 +28,7 @@ export function WorkbenchTaskActions({
   actionLabel,
   actionIcon,
   isCompletedTask,
-  hasTimerState,
-  isPausedTask,
+  isRunningTask,
   canSubmitReview,
   onAction,
   onDelete,
@@ -96,10 +94,10 @@ export function WorkbenchTaskActions({
             <Check size={15} />
             已完成
           </span>
-        ) : hasTimerState ? (
+        ) : isRunningTask ? (
           <span className="small-button active-action" aria-label="当前正在执行的任务">
             <Activity className="active-action-icon" size={15} />
-            {isPausedTask ? "已暂停" : "执行中"}
+            执行中
           </span>
         ) : (
           <button className="small-button task-primary-action" onClick={() => onAction(task.id)}>

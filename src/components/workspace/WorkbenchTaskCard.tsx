@@ -52,10 +52,7 @@ export function WorkbenchTaskCard({
   onDrop: React.DragEventHandler<HTMLElement>;
   onDragEnd: React.DragEventHandler<HTMLElement>;
 }) {
-  const isTimerTask = activeTimer?.taskId === task.id;
-  const isRunningTask = isTimerTask && activeTimer?.mode === "focus" && activeTimer.isRunning;
-  const isPausedTask = isTimerTask && activeTimer?.mode === "focus" && !activeTimer.isRunning;
-  const hasTimerState = isRunningTask || isPausedTask;
+  const isRunningTask = activeTimer?.taskId === task.id && activeTimer.mode === "focus" && activeTimer.isRunning;
   const isCompletedTask = task.status === "completed";
   const canSubmitReview = task.status === "committed" || task.status === "in_progress";
 
@@ -77,7 +74,7 @@ export function WorkbenchTaskCard({
       onDrop={onDrop}
       onDragEnd={onDragEnd}
     >
-      <WorkbenchTaskSummary task={task} isPausedTask={isPausedTask} />
+      <WorkbenchTaskSummary task={task} />
       <div className="task-card-side">
         <WorkbenchTaskProgressPanel task={task} />
         <WorkbenchTaskActions
@@ -85,8 +82,7 @@ export function WorkbenchTaskCard({
           actionLabel={actionLabel}
           actionIcon={actionIcon}
           isCompletedTask={isCompletedTask}
-          hasTimerState={hasTimerState}
-          isPausedTask={isPausedTask}
+          isRunningTask={isRunningTask}
           canSubmitReview={canSubmitReview}
           onAction={onAction}
           onDelete={onDelete}

@@ -2,13 +2,7 @@ import { Check } from "lucide-react";
 import { labelTaskStage } from "../../appModel";
 import type { Task } from "../../types";
 
-export function WorkbenchTaskSummary({
-  task,
-  isPausedTask,
-}: {
-  task: Task;
-  isPausedTask: boolean;
-}) {
+export function WorkbenchTaskSummary({ task }: { task: Task }) {
   const visibleTags = task.tags.filter((tag) => tag !== task.project && tag !== labelTaskStage[task.stage]);
   const visibleNotes = task.notes.startsWith("由「") && task.notes.endsWith("」拆分而来。") ? "" : task.notes;
 
@@ -29,7 +23,6 @@ export function WorkbenchTaskSummary({
           {task.status === "completed" && <span className="task-state-chip">已完成</span>}
           {task.status === "archived" && <span className="task-state-chip">已归档</span>}
           {task.status === "split" && <span className="task-state-chip">已拆分</span>}
-          {isPausedTask && <span className="status-pill">已暂停</span>}
         </div>
       </div>
       <div className="task-meta-strip">
