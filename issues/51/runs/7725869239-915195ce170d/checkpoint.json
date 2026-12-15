@@ -1,0 +1,58 @@
+{
+  "status": "ready_for_review",
+  "summary": "GH-51 修订 2 在 52f3dfe 上修改 FocusQuickTaskDialog 的普通新增初始值为 false，并更新组件单测和 focus-quick-task E2E。普通重开默认仅创建到项目，提示项目名，活动清单与项目可见，不写今日计划且专注任务不变。手动选中后加入今日，切换工作区保留选择，日常任务及队列重试自动锁定，重试不重复创建。未修改项目详情、后端、模型或 CI。",
+  "tests": "Node v24.22.3 对齐 CI 24，Playwright 1.59.1。预检退出 2 native_browser_approval_required，获批原生 smoke 通过。专项 6/6，fast 430/430 及构建，unused、health 779 文件与 diff 检查通过。全量 Playwright 125 通过，6 项按现有 WebKit 设备条件跳过，含桌面和手机快捷新增专项均通过。动态端口，关闭服务复用。预览样例两种写入、免登录入口和锁定联动验证通过。命令及退出码如下\npreflight [2] source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --check-only\nsmoke [0] source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py\nunit [0] source .cache/env.sh && npm test -- --run FocusQuickTaskDialog.test.tsx\nfast [0] source .cache/env.sh && npm run verify:fast > .cache/r2-fast.log 2>&1\nunused [0] source .cache/env.sh && npm run typecheck:unused > .cache/r2-unused.log 2>&1\nhealth [0] source .cache/env.sh && npm run audit:health > .cache/r2-health.log 2>&1 && git diff --check\nbusiness [0] source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs > .cache/r2-business.log 2>&1\nsample [0] source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run .cache/pw-env/bin/python .cache/check-r2.py\npreview [0] source .cache/env.sh && python3 .agent-run/review_preview.py start --route /review/focus -- .cache/toolchain/node_modules/.bin/node .cache/review-7725869239/server.mjs '{bind}' '{port}'\nlive [0] source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run .cache/pw-env/bin/python .cache/check-r2.py --live",
+  "risks": "预览为内存样例，由宿主续期，重启重置。无指定依赖或合并冲突，origin/main 另有 5 个提交，未合入。验证限于当前任务分支工作树。宿主在更新 PR #53 后按实际 push SHA 核对 CI，合并后按 main 合并 SHA 核对。无迁移。Go 模块 1.22、CI Go 1.26.11，Rust 最低 1.77.2，本轮纯前端未执行 Go/Rust 检查。",
+  "local_tests_passed": true,
+  "browser_smoke": {
+    "scope": "environment_smoke",
+    "command": "source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py",
+    "status": "passed",
+    "desktop": "passed",
+    "mobile": "passed",
+    "exit_code": 0,
+    "artifacts": [
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ]
+  },
+  "browser_tests": {
+    "scope": "business_acceptance",
+    "command": "source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs > .cache/r2-business.log 2>&1",
+    "status": "passed",
+    "desktop": "passed",
+    "mobile": "passed",
+    "exit_code": 0,
+    "artifacts": [
+      ".cache/browser-artifacts-7725869239/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      ".cache/browser-artifacts-7725869239/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      ".cache/browser-artifacts-7725869239/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      ".cache/browser-artifacts-7725869239/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      ".cache/browser-artifacts-7725869239/project-auto-accept-defaul-28a59-opt-out-in-project-settings-chrome/project-auto-accept-setting.png",
+      ".cache/browser-artifacts-7725869239/project-deletion-confirms--076ec-ttings-and-persists-cleanup-chrome/project-card-without-delete.png",
+      ".cache/browser-artifacts-7725869239/project-deletion-confirms--076ec-ttings-and-persists-cleanup-chrome/project-delete-confirmation.png"
+    ]
+  },
+  "acceptance_entry": {
+    "kind": "preview",
+    "checks": [
+      "点击今日任务右上角加号，手动勾选创建后核对今日列表。再次打开应默认未勾选，直接提交后核对提示和「我的任务 → 活动清单」。",
+      "展开更多字段勾选「日常任务」，核对加入今日自动选中、禁用及说明，取消日常任务后应恢复自由选择。"
+    ]
+  },
+  "preview_url": "http://127.0.0.1:51855/review/focus",
+  "preview_command": "source .cache/env.sh && python3 .agent-run/review_preview.py start --route /review/focus -- .cache/toolchain/node_modules/.bin/node .cache/review-7725869239/server.mjs '{bind}' '{port}'",
+  "preview_evidence": [
+    ".cache/review-7725869239/verified.png",
+    ".cache/review-7725869239/daily.png"
+  ],
+  "logs": [
+    ".cache/r2-fast.log",
+    ".cache/r2-unused.log",
+    ".cache/r2-health.log",
+    ".cache/r2-business.log"
+  ],
+  "stage": "handoff",
+  "command": "source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs > .cache/r2-business.log 2>&1",
+  "resume_point": "宿主接管预览并更新 PR #53"
+}

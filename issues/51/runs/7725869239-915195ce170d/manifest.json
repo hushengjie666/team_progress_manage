@@ -1,0 +1,67 @@
+{
+  "approval_comment_id": 7725852714,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "94be8d7fd33ce9312626258a50d80a6d1320ec7dbfb88b008564ca43647ca1e0",
+      "size": 7374
+    },
+    "checkpoint.json": {
+      "sha256": "8c68ecd9968856dd5e289b1c84a831c1b3e58f8dceb650d1ac81da82383289e2",
+      "size": 5406
+    },
+    "context.json": {
+      "sha256": "bd5464edf73c6c400a6cf3c0b0156c0ea06fdcc33849673d0cda5900fb5942c4",
+      "size": 1060
+    },
+    "handoff.json": {
+      "sha256": "33835dd098849d76070ee720278b4eff07bcaf2083a161fbe16cd04d89d49f4d",
+      "size": 5176
+    },
+    "input.json": {
+      "sha256": "5a3f03276e12923029424717ce9d525e84bc912b016b1ef9ad3c4a4f291fbcf0",
+      "size": 981
+    }
+  },
+  "head_sha": "b7eceb4e270dd1d5baf39c476a4f52bc1c456810",
+  "issue_number": 51,
+  "omitted": [
+    {
+      "path": ".cache/browser-artifacts-7725869239/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7725869239/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7725869239/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7725869239/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7725869239/project-auto-accept-defaul-28a59-opt-out-in-project-settings-chrome/project-auto-accept-setting.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7725869239/project-deletion-confirms--076ec-ttings-and-persists-cleanup-chrome/project-card-without-delete.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7725869239/project-deletion-confirms--076ec-ttings-and-persists-cleanup-chrome/project-delete-confirmation.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-15T06:29:09+00:00",
+  "revision": 2,
+  "run_id": "7725869239-915195ce170d",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "94be8d7fd33ce9312626258a50d80a6d1320ec7dbfb88b008564ca43647ca1e0",
+  "start_comment_id": 7725869239,
+  "status": "ready_for_review"
+}
