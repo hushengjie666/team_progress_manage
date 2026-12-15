@@ -47,6 +47,21 @@
   min-height: 36px;
 }
 
+.focus-quick-task-today {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.focus-quick-task-today input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+}
+
 .focus-quick-task-location .empty {
   grid-column: 1 / -1;
   margin: 0;
@@ -219,4 +234,19 @@
 .project-task-filters input,
 .project-task-filters select {
   min-height: 34px;
+}
+
+@media (max-width: 640px) {
+  .project-task-create-modal:has(.focus-quick-task-location) .project-task-create-classification {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-task-create-modal:has(.focus-quick-task-location) .task-create-tag-field {
+    grid-column: 1 / -1;
+  }
+
+  .project-task-create-modal:has(.focus-quick-task-location) .modal-actions {
+    margin-inline: 0;
+    padding-inline: 14px;
+  }
 }

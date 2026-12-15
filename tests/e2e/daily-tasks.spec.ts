@@ -24,7 +24,7 @@ for (const mobile of [false, true]) {
       if (mobile) await workbench();
       else await focus();
       await page.getByRole("button", { name: "快捷新增今日任务" }).click();
-      const dialog = page.getByRole("dialog", { name: "新增今日任务" });
+      const dialog = page.getByRole("dialog", { name: "新增任务" });
       await dialog.getByLabel("标题", { exact: true }).fill(title);
       await dialog.getByRole("button", { name: "展开更多字段" }).click();
       await dialog.getByLabel("日常任务", { exact: true }).check();
