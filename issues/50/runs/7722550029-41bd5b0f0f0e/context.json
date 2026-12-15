@@ -1,0 +1,35 @@
+{
+  "allowed_actions": [
+    "implement",
+    "test",
+    "commit",
+    "push",
+    "draft_pr"
+  ],
+  "approval_comment_id": 7315182772,
+  "base_branch": "main",
+  "branch": "agent/issue-50",
+  "completed": true,
+  "engineering_paths": [],
+  "head_sha": "1c09e1bd036da218695bbb58d10debfce249c853",
+  "initialization_paths": [],
+  "issue_number": 50,
+  "issue_url": "https://github.com/hushengjie666/team_progress_manage/issues/50",
+  "open_prs": [
+    54
+  ],
+  "protocol": "autodev.issue/v2",
+  "publisher_login": "hushengjie666",
+  "reopen_pr": null,
+  "review_preview_lan_host": null,
+  "revision": 1,
+  "run_id": "7722550029-41bd5b0f0f0e",
+  "spec_sha256": "b0ddb11046c610ca2634dc2ca20317b60310db2bab969444c4a9145e81d70804",
+  "start_comment_id": 7722550029,
+  "start_confirmation": "AD-017 原范围验收未通过，返工 PR #54。用户原话：[Image #1] 显示区域太小 后面一整排空间没利用上 [Image #2]宠物怎么不见了 我要我的宠物。图1：专注页「专注眼前的一件事，给计划留一点余地，给伙伴一份耐心，…」挤在左侧窄栏分成三行，右侧空间空置。让名言正文利用整行可用宽度，常规语录直接完整显示，实际超过三行再展开，保持番茄钟稳定。图2：专注完成弹窗只有闹钟和番茄计时，缺少用户宠物。排查实际提醒和验收样例中 data.pet 缺失原因，已选宠物应显示本人宠物、装扮和原有动画，不用固定替代图。隔离样例配置宠物，网页和 macOS 独立窗实际倒计时触发复验，保留无滚动条、无裁切，提交整行截图与宠物弹窗证据。",
+  "started_at": 1797306128,
+  "verification": {
+    "browser_required": true,
+    "reason": "Web 项目默认执行桌面/手机浏览器业务自动化验证；无浏览器界面的项目记录不适用原因。"
+  }
+}
