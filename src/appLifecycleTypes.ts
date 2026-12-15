@@ -11,6 +11,8 @@ export type AppLifecycleHooksOptions = {
   toast: string;
   tab: Tab;
   selectedTaskId: string | null;
+  preferredFocusTaskId?: string | null;
+  selectedWorkspaceId?: string | null;
   stateRef: Ref<AppState | null>;
   tabRef: Ref<Tab>;
   selectedTaskIdRef: Ref<string | null>;

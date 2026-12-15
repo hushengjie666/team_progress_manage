@@ -7,6 +7,7 @@ import type { SessionMode, Task } from "../../types";
 import type { FocusTaskGroup } from "./focusModel";
 
 export function FocusTaskList(props: {
+  selectTask?: (taskId: string) => void;
   groups: FocusTaskGroup[];
   completionLabel: (task: Task) => string | undefined;
   completeTask: CompleteTask;
@@ -48,6 +49,7 @@ export function FocusTaskList(props: {
                   pending={props.pendingResourceKeys?.includes(`task:${task.id}`) ?? false}
                   completionLabel={props.completionLabel(task)}
                   completeTask={props.completeTask}
+                  selectTask={props.selectTask}
                   start={() => void props.beginTimer("focus", task.id)}
                 />
               ))}
@@ -59,12 +61,13 @@ export function FocusTaskList(props: {
   );
 }
 
-function FocusTaskCard({ task, active, pending, completionLabel, completeTask, start }: {
+function FocusTaskCard({ task, active, pending, completionLabel, completeTask, selectTask, start }: {
   task: Task;
   active: boolean;
   pending: boolean;
   completionLabel?: string;
   completeTask: CompleteTask;
+  selectTask?: (taskId: string) => void;
   start: () => void;
 }) {
   const prepareFeedback = useCompletionFeedback();
@@ -87,7 +90,9 @@ function FocusTaskCard({ task, active, pending, completionLabel, completeTask, s
 
   return (
     <article className={active ? "focus-todo-item active" : "focus-todo-item"} data-status={task.status}>
-      <strong>{task.title}</strong>
+      <strong>{selectTask && task.status !== "completed" && task.status !== "pending_review" ? (
+        <button className="focus-task-select" onClick={() => selectTask(task.id)}>{task.title}</button>
+      ) : task.title}</strong>
       <span className="focus-todo-meta">{task.isDaily && <span className="task-inline-chip">日常</span>} {task.actualPomodoros}/{task.estimatePomodoros} 番茄 · {task.progressPercent ?? 0}%</span>
       <div className="focus-todo-actions" aria-live="polite" onKeyDown={(event) => {
         if (event.key === " ") event.stopPropagation();

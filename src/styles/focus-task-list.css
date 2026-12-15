@@ -108,6 +108,17 @@
   box-shadow: inset 3px 0 #347b62;
 }
 
+.focus-task-select {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
 .focus-todo-item strong {
   grid-column: 1 / -1;
   min-width: 0;

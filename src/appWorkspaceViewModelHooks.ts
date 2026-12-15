@@ -70,17 +70,6 @@ export function useAppWorkspaceViewModelHooks({
     return focusTasksForMember(state, committedTasks, currentMember);
   }, [state?.workSessions, state?.projectMembers, state?.projects, state?.auth, committedTasks, currentMember]);
 
-  useEffect(() => {
-    if (!preferredFocusTaskId) return;
-    const preferredTask = focusCommittedTasks.find((task) => task.id === preferredFocusTaskId);
-    if (
-      !preferredTask ||
-      (preferredTask.status !== "committed" && preferredTask.status !== "in_progress" && preferredTask.status !== "pending_review")
-    ) {
-      setPreferredFocusTaskId(null);
-    }
-  }, [focusCommittedTasks, preferredFocusTaskId]);
-
   const poolTasks = useMemo(() => {
     if (!state || !todayPlan) return [];
     return poolTasksForFilters(state, todayPlan, taskFilters);
@@ -152,7 +141,15 @@ export function useAppWorkspaceViewModelHooks({
   const currentTask = useMemo(() => {
     if (!state) return undefined;
     return currentTaskForFocus(state, focusCommittedTasks, preferredFocusTaskId, selectedWorkspaceProjectIds);
-  }, [state?.tasks, state?.activeTimer?.taskId, focusCommittedTasks, preferredFocusTaskId, selectedWorkspaceProjectIds]);
+  }, [
+    state?.tasks, state?.activeTimer?.taskId, state?.activeTimer?.lastFocusTaskId, state?.activeTimer?.prepared,
+    state?.activeTimer?.mode, focusCommittedTasks, preferredFocusTaskId, selectedWorkspaceProjectIds,
+  ]);
+
+  useEffect(() => {
+    const focusId = currentTask?.id ?? null;
+    if (focusId !== preferredFocusTaskId) setPreferredFocusTaskId(focusId);
+  }, [currentTask?.id, preferredFocusTaskId, setPreferredFocusTaskId]);
 
   return {
     todayPlan,

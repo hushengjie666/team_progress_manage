@@ -1,3 +1,5 @@
+import { workSessionBelongsToCurrentUser } from "./workSessionQueries";
+import { dailyTaskBelongsToAccount } from "./dailyTasks";
 import { resolveMemberIdForProject } from "./memberIdentity";
 import { todayKey, uid } from "./seed";
 import type { AppState, WorkSession } from "./types";
@@ -39,7 +41,7 @@ export const ensureTodayPlan = (state: AppState): AppState => {
   const todayDate = today();
   const timestamp = nowIso();
   const activeTimer = state.activeTimer;
-  const activeTimerTask = activeTimer?.mode === "focus" && activeTimer.taskId
+  const activeTimerTask = activeTimer?.mode === "focus" && !activeTimer.prepared && activeTimer.taskId
     ? state.tasks.find((task) => task.id === activeTimer.taskId)
     : undefined;
   const hasActiveTimerWorkSession = Boolean(
@@ -54,7 +56,8 @@ export const ensureTodayPlan = (state: AppState): AppState => {
           const workSession: WorkSession = {
             id: activeTimer.workSessionId ?? uid("work_session"),
             taskId: activeTimerTask.id,
-            executorMemberId: activeTimerTask.primaryExecutorMemberId ?? resolveMemberIdForProject(state, activeTimerTask.projectId),
+            ownerAccountId: state.auth.account?.id,
+            executorMemberId: resolveMemberIdForProject(state, activeTimerTask.projectId),
             focusSessionId: activeTimer.sessionId,
             status: activeTimer.isRunning ? "active" : "paused",
             startedAt: activeTimer.startedAt,
@@ -72,25 +75,22 @@ export const ensureTodayPlan = (state: AppState): AppState => {
           };
         })()
       : state;
-  const staleActiveTaskIds = repairedState.workSessions
-    .filter((session) => (session.status === "active" || session.status === "paused") && todayKey(new Date(session.startedAt)) !== todayDate)
-    .map((session) => session.taskId);
-  const normalizedState = staleActiveTaskIds.reduce(
-    (current, taskId) => endActiveWorkSessionsForTaskInState(current, taskId, timestamp, "stale_active_session"),
-    repairedState,
-  );
-  const activeTaskIds = normalizedState.workSessions
-    .filter((session) => session.status === "active" || session.status === "paused")
-    .map((session) => session.taskId)
-    .filter((taskId) =>
-      normalizedState.tasks.some(
-        (task) => task.id === taskId && task.status !== "completed" && task.status !== "split" && task.status !== "archived",
-      ),
-    );
-  let withActiveTasks = normalizedState;
-  for (const taskId of activeTaskIds) {
+  const ownSessions = repairedState.workSessions.filter((session) =>
+    (session.status === "active" || session.status === "paused") && workSessionBelongsToCurrentUser(repairedState, session));
+  const stale = ownSessions.filter((session) => todayKey(new Date(session.startedAt)) !== todayDate);
+  const staleIds = new Set(stale.map((session) => session.id));
+  let withActiveTasks = repairedState;
+  for (const taskId of new Set(stale.map((session) => session.taskId))) {
+    withActiveTasks = endActiveWorkSessionsForTaskInState(withActiveTasks, taskId, timestamp, "stale_active_session", staleIds);
+  }
+  for (const session of ownSessions) {
+    if (staleIds.has(session.id)) continue;
+    const taskId = session.taskId;
     const task = withActiveTasks.tasks.find((item) => item.id === taskId);
-    const { state: withPlan, plan } = ensurePlanInState(withActiveTasks, todayDate, timestamp, task ? workspaceIdForTask(withActiveTasks, task) : undefined);
+    if (!task || task.status === "completed" || task.status === "split" || task.status === "archived") continue;
+    if (task.isDaily && (!dailyTaskBelongsToAccount(withActiveTasks, task) ||
+      task.dailyRemovedDates?.[withActiveTasks.auth.account!.id] === todayDate)) continue;
+    const { state: withPlan, plan } = ensurePlanInState(withActiveTasks, todayDate, timestamp, workspaceIdForTask(withActiveTasks, task));
     withActiveTasks = plan.committedTaskIds.includes(taskId)
       ? withPlan
       : {

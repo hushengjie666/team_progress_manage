@@ -45,7 +45,7 @@ export function createAppTaskReviewRuntime({
     const result = saved?.tasks.find((item) => item.id === taskId);
     const status = result && dailyTaskForDate(result, date).status;
     if (status !== "completed" && status !== "pending_review") return;
-    setPreferredFocusTaskId(status === "completed" ? null : taskId);
+    if (status === "pending_review") setPreferredFocusTaskId(taskId);
     if (status === "completed" && onCompleted && saved) {
       onCompleted(saved);
     } else {

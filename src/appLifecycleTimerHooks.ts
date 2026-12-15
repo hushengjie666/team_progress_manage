@@ -40,7 +40,9 @@ export function useRunningTimerInterval({
   setToast,
   runTeamCommand,
   onTimerExpired,
-}: Pick<AppLifecycleHooksOptions, "state" | "stateRef" | "setState" | "setToast" | "runTeamCommand" | "onTimerExpired">) {
+  preferredFocusTaskId,
+  selectedWorkspaceId,
+}: Pick<AppLifecycleHooksOptions, "state" | "stateRef" | "setState" | "setToast" | "runTeamCommand" | "onTimerExpired" | "preferredFocusTaskId" | "selectedWorkspaceId">) {
   const commandRef = useLatestTeamCommand(runTeamCommand);
   const remindedSessions = useRef(new Set<string>());
   useEffect(() => {
@@ -61,7 +63,7 @@ export function useRunningTimerInterval({
         }
         return;
       }
-      const next = finishExpiredTimerInState(current, timestamp);
+      const next = finishExpiredTimerInState(current, timestamp, preferredFocusTaskId, selectedWorkspaceId);
       stateRef.current = next;
       setState(next);
       const title = `${modeLabel[timer.mode]}已结束`;
@@ -111,7 +113,7 @@ export function useRunningTimerInterval({
       window.removeEventListener("pageshow", refresh);
     };
   }, [
-    stateRef, setState, setToast, commandRef, onTimerExpired,
+    stateRef, setState, setToast, commandRef, onTimerExpired, preferredFocusTaskId, selectedWorkspaceId,
     state?.activeTimer?.sessionId,
     state?.activeTimer?.isRunning,
     state?.activeTimer?.pendingSettlement,
