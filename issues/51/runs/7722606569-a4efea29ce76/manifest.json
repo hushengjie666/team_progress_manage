@@ -1,0 +1,55 @@
+{
+  "approval_comment_id": 7315193084,
+  "archive_complete": false,
+  "artifacts": [],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "dcf53aee1a7cda0b4c74f79c47dece77ff27da1ced178e65086cd7b632c2d378",
+      "size": 7084
+    },
+    "checkpoint.json": {
+      "sha256": "36c4bb6d138ee2729e6f3e1b6e21bde4d5f4d9cdcd111cb62a20ef86d400609f",
+      "size": 5227
+    },
+    "context.json": {
+      "sha256": "76632e707a22845bf76db48477d40bd3da1e88070c10fe47dbcf25f9b0e8f930",
+      "size": 1551
+    },
+    "handoff.json": {
+      "sha256": "d2676b0195da351c501e8f53b7e6ba829bf2cfa6c2fa32f3a7aa36b363b3cb1f",
+      "size": 4980
+    },
+    "input.json": {
+      "sha256": "aace3c2ae4a506de73801cba0655b28a9a68aa012ced1f7e067e2217a15e96e1",
+      "size": 1472
+    }
+  },
+  "head_sha": "52f3dfe68459bea2b74367befda59508458c4d93",
+  "issue_number": 51,
+  "omitted": [
+    {
+      "path": ".cache/browser-artifacts-7722606569/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7722606569/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7722606569/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts-7722606569/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-15T03:49:09+00:00",
+  "revision": 1,
+  "run_id": "7722606569-a4efea29ce76",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "dcf53aee1a7cda0b4c74f79c47dece77ff27da1ced178e65086cd7b632c2d378",
+  "start_comment_id": 7722606569,
+  "status": "ready_for_review"
+}

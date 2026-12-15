@@ -1,0 +1,53 @@
+{
+  "acceptance_entry": {
+    "checks": [
+      "在「今日任务」右上角新增，分别按默认设置和取消勾选后创建。核对前者进入今日，后者提示所选项目且可在「我的任务 → 活动清单」找到。",
+      "从未勾选状态展开更多字段并勾选「日常任务」，核对加入今日自动选中、锁定并说明原因；取消后可再次切换。"
+    ],
+    "kind": "preview"
+  },
+  "browser_smoke": {
+    "artifacts": [
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ],
+    "command": "source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py",
+    "desktop": "passed",
+    "exit_code": 0,
+    "mobile": "passed",
+    "scope": "environment_smoke",
+    "status": "passed"
+  },
+  "browser_tests": {
+    "artifacts": [
+      ".cache/browser-artifacts-7722606569/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      ".cache/browser-artifacts-7722606569/focus-quick-task-desktop-q-c8523-daily-tasks-in-today-s-plan-chrome/project-pool.png",
+      ".cache/browser-artifacts-7722606569/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-only-dialog.png",
+      ".cache/browser-artifacts-7722606569/focus-quick-task-mobile-qu-b3d01-daily-tasks-in-today-s-plan-chrome/project-pool.png"
+    ],
+    "command": "source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs > .cache/recheck-business.log 2>&1",
+    "desktop": "passed",
+    "exit_code": 0,
+    "mobile": "passed",
+    "scope": "business_acceptance",
+    "status": "passed"
+  },
+  "local_tests_passed": true,
+  "logs": [
+    ".cache/recheck-fast.log",
+    ".cache/recheck-unused.log",
+    ".cache/recheck-health.log",
+    ".cache/recheck-business.log"
+  ],
+  "preview_command": "source .cache/env.sh && python3 .agent-run/review_preview.py start --route /review/focus -- .cache/toolchain/node_modules/.bin/node .cache/review-7722606569/server.mjs '{bind}' '{port}'",
+  "preview_evidence": [
+    ".cache/review-7722606569/verified.png",
+    ".cache/review-7722606569/daily.png",
+    ".cache/review-7722606569/restart.json"
+  ],
+  "preview_url": "http://127.0.0.1:57205/review/focus",
+  "risks": "预览为回环地址，样例数据仅在内存中，重启重置，由宿主续期。原任务分支落后 origin/main 两个提交（独立 #52），无指定依赖或冲突，按本轮入口返工范围保留 PR 原 HEAD。结果限于该提交，宿主后续按 PR #53 实际合并 SHA 核对 main CI。本轮无 CI、Go、Rust 或数据迁移变动。",
+  "status": "ready_for_review",
+  "summary": "复用已核对的开放 PR #53 HEAD 52f3dfe，未更改业务代码。为本轮重新构建独立静态资源及内存样例，自动登录并直达今日任务。托管器已记录本轮命令，模拟子进程退出后自动恢复，PID 34617 → 34795，重启前后均以新会话验证可操作。两端验证默认加入今日、仅创建到项目且无队列写入或计时变化、任务池和项目可见、日常任务锁定和解除。队列失败重试未重复创建。",
+  "tests": "Node v24.22.3（CI 24），Playwright 1.59.1。--check-only 返回 2 native_browser_approval_required，获批原生 smoke 两端通过。verify:fast 430/430 及生产构建通过，unused、health（779 文件）、git diff --check HEAD^ HEAD 通过。全量 E2E 125 通过，6 个既有 SE/Max WebKit 条件跳过，桌面和 390×844 专项均通过。样例两种写入、托管和重启复验通过。除预检外以下命令均退出 0。\npreflight source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --check-only\nsmoke source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py\nfast source .cache/env.sh && npm run verify:fast > .cache/recheck-fast.log 2>&1\nunused source .cache/env.sh && npm run typecheck:unused > .cache/recheck-unused.log 2>&1\nhealth source .cache/env.sh && npm run audit:health > .cache/recheck-health.log 2>&1\nbusiness source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run node .cache/run-e2e.mjs > .cache/recheck-business.log 2>&1\nsample source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run .cache/pw-env/bin/python .cache/check-current.py\npreview source .cache/env.sh && python3 .agent-run/review_preview.py start --route /review/focus -- .cache/toolchain/node_modules/.bin/node .cache/review-7722606569/server.mjs '{bind}' '{port}'\nlive source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run .cache/pw-env/bin/python .cache/check-current.py --live\nrestart source .cache/env.sh && python3 .cache/review-7722606569/restart.py > .cache/review-7722606569/restart.json\nrestored source .cache/env.sh && .cache/pw-env/bin/python .agent-run/browser_probe.py --run .cache/pw-env/bin/python .cache/check-current.py --live"
+}
