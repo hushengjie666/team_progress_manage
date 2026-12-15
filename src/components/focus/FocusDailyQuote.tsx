@@ -36,7 +36,10 @@ function QuoteBar({ quote }: { quote?: LibraryQuote | null }) {
           onClick={() => setOpen(true)}>展开全文</button>}
       </div>
       {quote ? (
-        <p ref={body} className="focus-quote-body" title={quote.text}>{quote.text}</p>
+        <p ref={body} className="focus-quote-body" title={quote.text}>
+          {/* Reflow pasted lines while keeping blank lines as paragraph boundaries. */}
+          {quote.text.replace(/\r\n?/g, "\n").replace(/\n+/g, breaks => breaks.length === 1 ? " " : breaks)}
+        </p>
       ) : <p className="muted">暂无启用名言</p>}
       {open && quote && <QuoteDetails quote={quote} onClose={() => setOpen(false)} />}
     </section>

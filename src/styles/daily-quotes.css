@@ -55,6 +55,8 @@
 }
 
 .focus-quote-body {
+  min-width: 0;
+  justify-self: stretch;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;

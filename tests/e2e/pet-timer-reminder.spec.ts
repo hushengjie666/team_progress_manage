@@ -33,7 +33,7 @@ for (const mobile of [false, true]) {
       initial.settings.focusMinutes = 5;
       initial.settings.shortBreakMinutes = 1;
       const state = startTimerInState(initial, "focus", initial.tasks[0].id, new Date(now).toISOString(), "focus-reminder");
-      const pet = { ...emptyPet(), pet: { species: "penguin", name: "小满", born: now - DAY, hungryAt: now + DAY },
+      const pet = { ...emptyPet(), pet: { species: mobile ? "cat" : "penguin", name: "小满", born: now - DAY, hungryAt: now + DAY },
         wearing: { head: "beret", body: "vest", charm: "bell" } };
       await page.clock.install({ time: new Date(now) });
       await openApp(page, { ...state, settings: { ...state.settings, [PET_SETTING]: pet } });
@@ -69,7 +69,12 @@ for (const mobile of [false, true]) {
       await expect(dialog).toHaveAccessibleName("专注完成");
       await expectCardFits(dialog);
       await expect(dialog.locator(".reminder-task")).toHaveAttribute("title", initial.tasks[0].title);
-      await expect(dialog.locator("[data-outfit]")).toHaveCount(3);
+      await expect(dialog.getByRole("img", { name: mobile ? "小橘猫" : "小企鹅" })).toBeVisible();
+      await expect(dialog.locator(".reminder-caption")).toHaveText("小满");
+      await expect(dialog.locator(".pet-figure")).toHaveCSS("animation-name", "reminder-hop");
+      for (const outfit of Object.values(pet.wearing)) {
+        await expect(dialog.locator(`[data-outfit="${outfit}"]`)).toBeVisible();
+      }
       await page.clock.fastForward(6000);
       await expect(dialog).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);

@@ -115,8 +115,8 @@ test("shows the daily quote above uninterrupted focus controls", async ({ page, 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 1365, height: 900 }, { width: 390, height: 844 }]) {
   test(`wraps regular quotes and opens only clipped text at ${viewport.width}px`, async ({ page }, info) => {
     await page.setViewportSize(viewport);
-    const regular = "专注于眼前这一件事，给自己一点时间，让每一次小小的进步都成为明天继续前行的力量。";
-    const paragraph = [regular.slice(0, 11), regular.slice(11, 22), regular.slice(22, 33), regular.slice(33)].join("\n");
+    const regular = "专注眼前的一件事，\n给计划留一点余地，\n给伙伴一份耐心，\n也给自己片刻休息。让每一次小小的进步都成为明天继续前行的力量。";
+    const paragraph = regular.replace(/\n/g, "\n\n");
     const dailyQuotes: DailyQuoteSettings = {
       ...defaultQuoteSettings("UTC"), disabled: builtInQuotes.map(({ id }) => id),
       custom: [regular, paragraph + "继续。"].map((text, index) => ({
@@ -135,6 +135,13 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1365, height: 900
     await expect(body).toHaveText(regular);
     expect(await body.evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await expect(expand).toHaveCount(0);
+    const layout = await body.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return { width: el.clientWidth, row: el.parentElement!.clientWidth, first: range.getClientRects()[0].width };
+    });
+    expect(layout.width).toBeGreaterThan(layout.row * 0.75);
+    expect(layout.first).toBeGreaterThan(layout.width * 0.85);
     await page.screenshot({ path: info.outputPath("regular-quote.png") });
     const regularBounds = await page.locator(".focus-orbit").boundingBox();
     await page.clock.fastForward(86_400_000);
