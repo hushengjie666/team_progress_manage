@@ -69,8 +69,11 @@ test("shows the daily quote above uninterrupted focus controls", async ({ page, 
   const text = quoteText(page);
   await expect(text).toBeVisible();
   const initial = await text.innerText();
-  expect(builtInQuotes.some(({ text }) => text === initial)).toBe(true);
-  await expect(bar.locator(":scope > *")).toHaveText(["每日一句", initial]);
+  const explanation = bar.locator(".focus-quote-explanation");
+  const current = builtInQuotes.find(({ text }) => text === initial);
+  expect(current?.explanation).toBeTruthy();
+  await expect(explanation).toHaveText(current!.explanation!);
+  await expect(explanation).toHaveCSS("font-size", "13px");
   await expect(bar.locator("button, a, [tabindex]")).toHaveCount(0);
   await expect(text).toHaveAttribute("title", initial);
   await expect(text).toHaveCSS("white-space", "pre-line");
@@ -83,7 +86,10 @@ test("shows the daily quote above uninterrupted focus controls", async ({ page, 
     );
     expect(quote!.height).toBeGreaterThanOrEqual(72);
     expect(quote!.height).toBeLessThanOrEqual(96);
-    expect(Math.abs(body!.y + body!.height / 2 - (quote!.y + quote!.height / 2))).toBeLessThanOrEqual(1);
+    const note = await explanation.boundingBox();
+    expect(note!.x).toBe(body!.x);
+    expect(note!.y).toBeGreaterThan(body!.y + body!.height);
+    expect(note!.y + note!.height).toBeLessThanOrEqual(quote!.y + quote!.height);
     expect(Math.abs(label!.y + label!.height / 2 - (body!.y + body!.height / 2))).toBeLessThanOrEqual(1);
     expect(quote!.x).toBeGreaterThanOrEqual(sidebar!.x + sidebar!.width);
     expect(quote!.y + quote!.height).toBeLessThanOrEqual(Math.min(task!.y, orbit!.y) + 1);
@@ -314,8 +320,11 @@ test("persists only confirmed settings and rotates through offline, refresh and 
   await page.clock.setSystemTime(anchor);
   await startWork(page);
   await expect(quoteText(page)).toHaveText("多端共用一份个人名言");
+  const explanation = quoteBar(page).locator(".focus-quote-explanation");
+  await expect(explanation).toHaveCount(0);
   await context.setOffline(true);
   await page.clock.fastForward(40_000);
+  await expect(explanation).toHaveText(builtInQuotes[0].explanation!);
   await expect(quoteText(page)).toHaveText(builtInQuotes[0].text);
   await page.clock.setSystemTime(new Date("2026-01-06T08:00:00Z"));
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));

@@ -10,7 +10,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 20px;
+  align-content: center;
+  gap: 4px 20px;
   min-height: 78px;
   padding: 8px clamp(16px, 2vw, 30px);
   border-bottom: 1px solid #dce7e0;
@@ -67,6 +68,15 @@
   font-size: var(--quote-font-size);
   font-weight: 700;
   line-height: 1.45;
+}
+
+.focus-quote-explanation {
+  grid-column: -2 / -1;
+  color: #536d63;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .quote-details {

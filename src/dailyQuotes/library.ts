@@ -2,7 +2,7 @@ import { builtInQuotes } from "./builtInQuotes";
 import { isRotationTime, isTimeZone } from "./rotation";
 
 export type QuoteFields = { text: string; author: string; source: string; url: string };
-export type BuiltInQuote = QuoteFields & { id: string; original?: string; translation?: string };
+export type BuiltInQuote = QuoteFields & { id: string; explanation?: string; original?: string; translation?: string };
 type CustomQuote = QuoteFields & { id: string };
 export type LibraryQuote = BuiltInQuote & { kind: "builtin" | "modified" | "custom"; enabled: boolean };
 export type DailyQuoteSettings = {

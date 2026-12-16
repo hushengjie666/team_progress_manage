@@ -41,6 +41,9 @@ function QuoteBar({ quote }: { quote?: LibraryQuote | null }) {
           {quote.text.replace(/\r\n?/g, "\n").replace(/\n+/g, breaks => breaks.length === 1 ? " " : breaks)}
         </p>
       ) : <p className="muted">暂无启用名言</p>}
+      {quote?.kind === "builtin" && quote.explanation && (
+        <p className="focus-quote-explanation">{quote.explanation}</p>
+      )}
       {open && quote && <QuoteDetails quote={quote} onClose={() => setOpen(false)} />}
     </section>
   );

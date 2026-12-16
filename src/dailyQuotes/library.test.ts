@@ -17,6 +17,7 @@ describe("daily quote library", () => {
     expect(quoteLibrary(defaults).every(({ enabled, kind }) => enabled && kind === "builtin")).toBe(true);
     for (const quote of builtInQuotes) {
       expect(validateQuoteFields(quote).error, quote.id).toBeUndefined();
+      expect(quote.explanation?.trim(), quote.id).toBeTruthy();
       expect(quote.source, quote.id).toBeTruthy();
       expect(new URL(quote.url).protocol, quote.id).toBe("https:");
       expect(Boolean(quote.original), quote.id).toBe(Boolean(quote.translation));
