@@ -220,3 +220,123 @@
   border-color: #bed8d1;
   background: #f5fbf9;
 }
+
+@media (min-width: 1181px) {
+  .focus-current-panel {
+    padding: 36px 24px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, max-content);
+    gap: 22px;
+    overflow: auto;
+  }
+
+  .current-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: #277565;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .focus-current-content {
+    min-height: 0;
+    grid-template-rows: minmax(64px, 1fr) auto auto;
+    gap: 0;
+  }
+
+  .current-description {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    outline-offset: 2px;
+  }
+
+  .current-description .task-meta {
+    margin: 0 0 8px;
+    color: #617970;
+    font-size: 13px;
+  }
+
+  .current-description .task-meta > span:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: #73a293;
+  }
+
+  .current-description strong {
+    margin: 0;
+    color: #203e36;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .current-description p {
+    margin-top: 8px;
+    color: #597068;
+    font-size: 14px;
+    white-space: pre-wrap;
+  }
+
+  .current-progress {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #dfe9e4;
+  }
+
+  .current-progress-reading {
+    display: flex;
+    justify-content: space-between;
+    color: #556e66;
+    font-size: 13px;
+  }
+
+  .current-progress-reading span {
+    color: #245b4e;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .current-progress-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 5px;
+    height: 6px;
+    margin-top: 10px;
+  }
+
+  .current-progress-track span,
+  .current-progress-track.continuous {
+    background: #dcece5;
+    border-radius: 6px;
+  }
+
+  .current-progress-track .filled {
+    background: #21816a;
+  }
+
+  .focus-current-content .small-button {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 30px;
+    border: 1px solid #a9d3c2;
+    border-radius: 9px;
+    background: #edf8f2;
+    color: #17634f;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .focus-current-content .small-button:hover:enabled {
+    background: #def1e8;
+    border-color: #76b39e;
+  }
+}
