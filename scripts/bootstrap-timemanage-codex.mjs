@@ -5,13 +5,13 @@ import { spawnSync } from "node:child_process";
 import readline from "node:readline/promises";
 
 const defaultRepo = "hushengjie666/team_progress_manage";
-const defaultRef = "v0.2.22";
+const defaultRef = "v0.2.23";
 const defaultMarketplace = "timemanage-team";
 const defaultServerUrl = "https://www.hudashuai.xyz/timemanage-team/api/";
-const defaultPluginVersion = "0.2.22";
+const defaultPluginVersion = "0.2.23";
 const defaultApiProtocolVersion = 2;
-const defaultDatabaseSchemaVersion = 25;
-const defaultMinimumClientRelease = "0.2.22";
+const defaultDatabaseSchemaVersion = 26;
+const defaultMinimumClientRelease = "0.2.23";
 
 const args = process.argv.slice(2);
 
