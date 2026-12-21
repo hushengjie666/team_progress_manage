@@ -1,0 +1,35 @@
+{
+  "allowed_actions": [
+    "implement",
+    "test",
+    "commit",
+    "push",
+    "draft_pr"
+  ],
+  "approval_comment_id": 7758927488,
+  "base_branch": "main",
+  "branch": "agent/issue-58",
+  "completed": true,
+  "engineering_paths": [],
+  "head_sha": "8ec6c6419b79a612fa9918d9c885c09971c63b58",
+  "initialization_paths": [],
+  "issue_number": 58,
+  "issue_url": "https://github.com/hushengjie666/team_progress_manage/issues/58",
+  "open_prs": [],
+  "protocol": "autodev.issue/v2",
+  "publisher_login": "hushengjie666",
+  "reopen_pr": null,
+  "review_preview_lan_host": null,
+  "revision": 1,
+  "run_id": "7904153597-c6268fff4ea3",
+  "spec_sha256": "96b082a6d8684a3f63583163795940ec91fc1320c73acbd180f9375505038d96",
+  "start_comment_id": 7904153597,
+  "start_confirmation": "用户回复「1」（选择：直做修复健康检查误报，然后恢复 AD-021）。主分支已修复健康检查误报，现按原范围接续 AD-021，保留已有成果，复核验证后交付。",
+  "started_at": 1797835782,
+  "started_ms": 1797835782729,
+  "verification": {
+    "browser_required": true,
+    "reason": "Web 项目默认执行桌面/手机浏览器业务自动化验证；无浏览器界面的项目记录不适用原因。",
+    "test_level": "重要"
+  }
+}
