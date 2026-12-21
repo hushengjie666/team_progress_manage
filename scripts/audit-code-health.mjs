@@ -67,6 +67,14 @@ const isRiskAllowed = (relativePath, line, rule) => {
   if (rule === "stale-code" && /^src\/demoData/.test(relativePath)) return true;
   if (rule === "stale-code" && line.includes("版本不兼容")) return true;
   if (rule === "stale-code" && compatibilityPaths.has(relativePath) && /compat|兼容|过旧|旧快照/i.test(line)) return true;
+  if (rule === "stale-code" && relativePath === "src/dailyQuotes/builtInQuotes.ts") {
+    // These phrases describe everyday life in quote explanations. Check the rest of the row as usual.
+    const row = line.match(/^\s*\["builtin-(?:037|044|050)", "([^"]+)", "([^"]+)", "([^"]+)"\],\s*$/);
+    if (row) {
+      const [, source, quote, explanation] = row;
+      return !staleCodePattern.test([source, quote, explanation.replace(/旧知识|旧习惯|破旧/, "")].join(" "));
+    }
+  }
   return false;
 };
 
