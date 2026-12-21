@@ -1,0 +1,93 @@
+{
+  "status": "blocked",
+  "local_tests_passed": false,
+  "summary": "GH-58 已接续完成桌面当下清单面板和 11 项新增 Playwright 用例。沿用双栏断点，项目与标题左对齐、真实备注可键盘滚动、分段进度及超额和未估算读数、等宽浅绿按钮。两种目标桌面尺寸实测示例标题均为两行，切换任务不移动计时器及每日一句。未改动移动端布局、共用番茄组件、完成验收逻辑、数据、计时、CI 或 Git。重要级三项通过，额外健康审计存在基线误报，按未通过检查交接 blocked。",
+  "changed_files": [
+    "src/components/focus/FocusCurrentTaskPanel.tsx",
+    "src/styles/focus.css",
+    "tests/e2e/focus-current-task.spec.ts"
+  ],
+  "tests": "工作区 source .cache/env，Node v24.24.0 与 CI 24 一致，npm 11.11.0，项目 Playwright 1.59.1，Python Playwright 1.59.0，Chromium headless shell 1217。预检 .cache/venv/bin/python .agent-run/browser_probe.py --check-only 返回 2 native_browser_approval_required，原生获批后无参数 smoke 退出 0。npm test -- focusModel.test.ts workbenchFocusModel.test.ts completionModel.test.ts 退出 0，14 项通过。npm run verify:fast 退出 0，442 项全量及 tsc、Vite 构建通过。browser_probe.py --run 包装项目测试，current 10 项、regression 和 acceptance 各 45 项全部退出 0。隔离配置使用原 package.json 的 npm run verify:e2e，过滤 8 个相关 spec，动态分配 Vite 与模拟后端地址，无服务复用。预览前台及托管预览双端验证均退出 0。git diff --check 退出 0。npm run audit:health、node .cache/base/scripts/audit-code-health.mjs、node scripts/audit-code-health.mjs 均退出 1，cmp .cache/final-health.log .cache/base-health.log 退出 0。",
+  "risks": "唯一阻塞为 HEAD d23fc758f6450a02cf5632cf2b39fdb35a1ec8fb 已有的健康审计误报，原始报告与最终报告一致。未获准扩展范围到独立审计脚本或名言库。构建有大于 500 kB 的分包提示。手机使用 Chromium 触控模拟，未运行独立 CI 或真实设备。本轮无依赖提交、工程配置、迁移或发布变更。待基线处理后由宿主发布并检查独立 CI。",
+  "stage": "健康审计基线阻塞",
+  "command": "source .cache/env && npm run audit:health",
+  "exit_code": 1,
+  "original_reason": "src/dailyQuotes/builtInQuotes.ts:93 - stale-code marker found; delete it or add a narrow allowlist with a reason\n  src/dailyQuotes/builtInQuotes.ts:100 - stale-code marker found; delete it or add a narrow allowlist with a reason\n  src/dailyQuotes/builtInQuotes.ts:106 - stale-code marker found; delete it or add a narrow allowlist with a reason",
+  "blocker": "src/dailyQuotes/builtInQuotes.ts:93 - stale-code marker found; delete it or add a narrow allowlist with a reason\n  src/dailyQuotes/builtInQuotes.ts:100 - stale-code marker found; delete it or add a narrow allowlist with a reason\n  src/dailyQuotes/builtInQuotes.ts:106 - stale-code marker found; delete it or add a narrow allowlist with a reason",
+  "next_step": "由维护者修正基线或另行授权仅为三处合法名言文案设置精确例外，再运行 npm run audit:health 并按最终差异复验。",
+  "resume_from": "保留三处工作区改动、.cache/ 下的隔离环境与验收证据。从健康审计复核继续。",
+  "unverified": [
+    "健康审计通过",
+    "宿主发布后的独立 CI"
+  ],
+  "impact_tests": {
+    "level": "重要",
+    "reason": "沿用 context 的重要级。仅改桌面当下清单显示和测试，回归相邻计时和完成反馈，未涉及数据、权限、迁移、部署或发布路径。",
+    "checks": {
+      "全量单元测试": {
+        "command": "source .cache/env && npm run verify:fast > .cache/fast.log 2>&1",
+        "exit_code": 0,
+        "result": "102 个文件 442 项通过"
+      },
+      "相关 E2E": {
+        "command": "source .cache/env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/e2e.py acceptance",
+        "exit_code": 0,
+        "result": "45 项通过，含两种桌面目标尺寸和手机触控流程"
+      },
+      "构建": {
+        "command": "source .cache/env && npm run verify:fast > .cache/fast.log 2>&1",
+        "exit_code": 0,
+        "result": "tsc 和 Vite 通过"
+      }
+    }
+  },
+  "browser_smoke": {
+    "command": "source .cache/env && .cache/venv/bin/python .agent-run/browser_probe.py",
+    "exit_code": 0,
+    "status": "passed",
+    "artifacts": [
+      ".agent-run/browser-smoke/result.json",
+      ".agent-run/browser-smoke/desktop.png",
+      ".agent-run/browser-smoke/mobile.png"
+    ]
+  },
+  "browser_tests": {
+    "scope": "business_acceptance",
+    "status": "passed",
+    "command": "source .cache/env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/e2e.py acceptance",
+    "exit_code": 0,
+    "desktop": "passed",
+    "mobile": "passed",
+    "artifacts": [
+      ".cache/browser-artifacts/acceptance/completion-feedback-deskto-d15cc-rough-the-last-planned-task-chrome/task-completed.png",
+      ".cache/browser-artifacts/acceptance/completion-feedback-mobile-4e353-rough-the-last-planned-task-chrome/task-completed.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-balanced.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-long.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-notes.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-short.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-balanced.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-long.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-notes.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-short.png",
+      ".cache/browser-artifacts/acceptance/focus-current-task-mobile--b5379-ss-dots-and-completion-flow-chrome/current-mobile.png"
+    ]
+  },
+  "acceptance_entry": {
+    "kind": "preview",
+    "checks": [
+      "在桌面查看智能家居示例标题的两行排版和 1/3 进度，判断操作按钮与右侧开始工作的主次是否清楚。",
+      "点击左侧标题切换短任务和长备注，滚动查看全文，确认完成按钮可达且每日一句与计时器不跳动。"
+    ]
+  },
+  "preview_verification": {
+    "start": "source .cache/env && python3 .agent-run/review_preview.py start --route /focus -- node .cache/preview.mjs '{bind}' '{port}'",
+    "url": "http://127.0.0.1:65358/focus",
+    "command": "source .cache/env && .cache/venv/bin/python .agent-run/browser_probe.py --run .cache/venv/bin/python .cache/preview-check.py http://127.0.0.1:65358/focus",
+    "exit_code": 0,
+    "result": "桌面和手机自动进入独立样例、切换任务、完成反馈均通过，留给宿主续期。",
+    "artifacts": [
+      ".cache/browser-artifacts/preview-desktop.png",
+      ".cache/browser-artifacts/preview-mobile.png"
+    ]
+  }
+}

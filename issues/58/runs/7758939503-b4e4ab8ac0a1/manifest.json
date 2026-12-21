@@ -1,0 +1,98 @@
+{
+  "approval_comment_id": 7758927488,
+  "archive_complete": false,
+  "artifacts": [
+    {
+      "path": "artifacts/browser-artifacts/acceptance/completion-feedback-deskto-d15cc-rough-the-last-planned-task-chrome/task-completed.png",
+      "redacted": false,
+      "sha256": "5a48e853550e0effde779d6b9b50fd7a9bca9d80a72d22a8d6b9676c4270b947",
+      "size": 412095,
+      "source_path": ".cache/browser-artifacts/acceptance/completion-feedback-deskto-d15cc-rough-the-last-planned-task-chrome/task-completed.png"
+    },
+    {
+      "path": "artifacts/browser-artifacts/acceptance/completion-feedback-mobile-4e353-rough-the-last-planned-task-chrome/task-completed.png",
+      "redacted": false,
+      "sha256": "670972351e75bde65bb0d9252877224f254a5968cf7f7b3e467ccf06487127fc",
+      "size": 109619,
+      "source_path": ".cache/browser-artifacts/acceptance/completion-feedback-mobile-4e353-rough-the-last-planned-task-chrome/task-completed.png"
+    }
+  ],
+  "files": {
+    "approved-issue.md": {
+      "sha256": "96b082a6d8684a3f63583163795940ec91fc1320c73acbd180f9375505038d96",
+      "size": 2212
+    },
+    "artifacts/browser-artifacts/acceptance/completion-feedback-deskto-d15cc-rough-the-last-planned-task-chrome/task-completed.png": {
+      "sha256": "5a48e853550e0effde779d6b9b50fd7a9bca9d80a72d22a8d6b9676c4270b947",
+      "size": 412095
+    },
+    "artifacts/browser-artifacts/acceptance/completion-feedback-mobile-4e353-rough-the-last-planned-task-chrome/task-completed.png": {
+      "sha256": "670972351e75bde65bb0d9252877224f254a5968cf7f7b3e467ccf06487127fc",
+      "size": 109619
+    },
+    "checkpoint.json": {
+      "sha256": "3b63d9181c460e9ff6a0e34abd5f61a41ae8bc17c93ae6fd972e41f26e15c891",
+      "size": 7522
+    },
+    "context.json": {
+      "sha256": "26790289e0e9e914e84c875b67c303901d79ec41d47f6570647069693a17ffe8",
+      "size": 1088
+    },
+    "handoff.json": {
+      "sha256": "ebccf40a639c4c1346d973e547f2b94e9d3fbac7f14ef5185ed3b0297da09fd3",
+      "size": 7522
+    },
+    "input.json": {
+      "sha256": "0fca09a2c240b2f4e6510180f78cbcbcaa14c1b60d8ab21697b7e47a9a94b108",
+      "size": 1030
+    }
+  },
+  "head_sha": "d23fc758f6450a02cf5632cf2b39fdb35a1ec8fb",
+  "issue_number": 58,
+  "omitted": [
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-balanced.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-long.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-notes.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-435d9-rols-stationary-at-1365×768-chrome/current-1365-short.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-balanced.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-long.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-notes.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-keeps-t-a2532-rols-stationary-at-1280×720-chrome/current-1280-short.png",
+      "reason": "not_selected_or_over_limit"
+    },
+    {
+      "path": ".cache/browser-artifacts/acceptance/focus-current-task-mobile--b5379-ss-dots-and-completion-flow-chrome/current-mobile.png",
+      "reason": "not_selected_or_over_limit"
+    }
+  ],
+  "recorded_at": "2026-12-21T06:33:52+00:00",
+  "revision": 1,
+  "run_id": "7758939503-b4e4ab8ac0a1",
+  "schema": "AutoDevSkill records v1",
+  "source": "symphony_worker",
+  "spec_sha256": "96b082a6d8684a3f63583163795940ec91fc1320c73acbd180f9375505038d96",
+  "start_comment_id": 7758939503,
+  "status": "blocked"
+}
