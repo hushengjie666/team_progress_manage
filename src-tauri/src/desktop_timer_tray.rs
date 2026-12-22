@@ -72,7 +72,7 @@ fn format_time(remaining: u64) -> String {
 fn mode_label(mode: &str) -> &'static str {
     match mode {
         "short_break" => "短休息",
-        "long_break" => "阶段休息",
+        "long_break" => "长休息",
         _ => "专注番茄",
     }
 }
@@ -334,7 +334,7 @@ mod tests {
 
     #[test]
     fn formats_status_bar_timer_information() {
-        let payload = payload();
+        let mut payload = payload();
         assert_eq!(format_time(payload.remaining), "01:19");
         assert_eq!(status_title(&payload, payload.remaining), "🍅 01:19");
         assert_eq!(header_text(&payload, payload.remaining), "专注番茄 · 01:19");
@@ -345,6 +345,8 @@ mod tests {
             "计时进度：━━──────── 21%"
         );
         assert_eq!(toggle_text(&payload), "暂停");
+        payload.mode = "long_break".to_string();
+        assert_eq!(header_text(&payload, payload.remaining), "长休息 · 01:19");
     }
 
     #[test]

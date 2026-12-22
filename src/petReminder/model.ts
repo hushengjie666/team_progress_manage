@@ -30,5 +30,3 @@ export function reminderPet(state: PetState, now: number): ReminderCardData["pet
   if (!state.pet || condition(state, now).dead) return undefined;
   return { name: state.pet.name, species: state.pet.species, wearing: state.wearing };
 }
-
-export const breakName = (mode: SessionMode) => mode === "long_break" ? "阶段休息" : "短休息";

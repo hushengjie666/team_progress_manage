@@ -55,6 +55,23 @@ describe("timer app model", () => {
     expect(workSession?.status).toBe("ended");
   });
 
+  it("prepares the configured long break only after every fourth completed focus", () => {
+    let state = createInitialState();
+    state.focusSessions = [];
+    state.settings = { ...state.settings, shortBreakMinutes: 7, longBreakMinutes: 23, longBreakEvery: 4 };
+
+    for (const [index, minutes] of [7, 7, 7, 23, 7].entries()) {
+      const hour = String(8 + index).padStart(2, "0");
+      const started = startTimerInState(state, "focus", state.tasks[0].id, `${todayKey()}T${hour}:00:00.000Z`);
+      state = finishExpiredTimerInState(started, started.activeTimer!.plannedEndAt);
+      expect(state.activeTimer).toMatchObject({
+        mode: minutes === 23 ? "long_break" : "short_break",
+        remaining: minutes * 60,
+        prepared: true,
+      });
+    }
+  });
+
   it("prepares the next focus timer after a break without starting it", () => {
     const state = createInitialState();
     const breakStarted = startTimerInState(

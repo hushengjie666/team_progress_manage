@@ -5,7 +5,7 @@ import { FocusDailyQuote } from "./FocusDailyQuote";
 import { FocusCurrentTaskPanel } from "./FocusCurrentTaskPanel";
 import { FocusTaskList } from "./FocusTaskList";
 import { FocusTimerPanel } from "./FocusTimerPanel";
-import { buildFocusTaskList, focusCompletionLabel, focusProgressPercent, groupFocusTasksByProject, upcomingBreakMode } from "./focusModel";
+import { buildFocusTaskList, focusCompletionLabel, focusProgressPercent, groupFocusTasksByProject } from "./focusModel";
 
 export function FocusView(props: {
   state: AppState;
@@ -46,7 +46,6 @@ export function FocusView(props: {
             committedTasks={committedTasks}
             focusMinutes={state.settings.focusMinutes}
             progress={focusProgressPercent(active)}
-            upcomingBreakMode={upcomingBreakMode(state)}
             beginTimer={props.beginTimer}
             toggleTimer={props.toggleTimer}
             resetTimer={props.resetTimer}

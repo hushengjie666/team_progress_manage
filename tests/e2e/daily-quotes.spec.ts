@@ -32,17 +32,6 @@ const entries = (page: Page) => quotePanel(page).getByRole("list", { name: "名�
 test("shows the daily quote above uninterrupted focus controls", async ({ page, isMobile }, testInfo) => {
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 820 });
   const state = authenticatedState();
-  state.settings.longBreakEvery = 1;
-  state.focusSessions = [{
-    id: "completed_quote_test_session",
-    taskId: state.tasks[0].id,
-    mode: "focus",
-    duration: 1500,
-    startedAt: new Date(Date.now() - 1500_000).toISOString(),
-    endedAt: new Date().toISOString(),
-    outcome: "completed",
-    interruptionCounts: { internal: 0, external: 0 },
-  }];
   await openApp(page, state);
   const task = state.tasks[0];
   let runningState = state;
@@ -113,7 +102,7 @@ test("shows the daily quote above uninterrupted focus controls", async ({ page, 
   await page.locator(".mode-switcher").getByRole("button", { name: "短休息" }).click();
   await expect(page.locator(".timer-face")).toContainText("短休息");
   await expect(text).toHaveText(initial);
-  await page.locator(".mode-switcher").getByRole("button", { name: "阶段休息" }).click();
+  await page.locator(".mode-switcher").getByRole("button", { name: "长休息" }).click();
   await expect(page.locator(".timer-face")).toContainText("长休息");
   await expect(text).toHaveText(initial);
 });

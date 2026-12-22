@@ -121,10 +121,10 @@ for (const mobile of [false, true]) {
       await page.clock.fastForward(initial.settings.focusMinutes * 60_000 + 1000);
       const card = page.locator(".reminder-dialog");
       await expect(card.getByRole("img", { name: "跃动闹钟" })).toBeVisible();
-      await card.getByRole("button", { name: "立即开始阶段休息" }).click();
+      await card.getByRole("button", { name: "立即开始长休息" }).click();
       await expect(card).toHaveCount(0);
       await page.clock.fastForward(initial.settings.longBreakMinutes * 60_000 + 1000);
-      await expect(card).toHaveAccessibleName("阶段休息结束");
+      await expect(card).toHaveAccessibleName("长休息结束");
       await expectCardFits(card);
       await card.getByRole("button", { name: "知道了" }).click();
       await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));

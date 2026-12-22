@@ -1,7 +1,7 @@
 import { dailyTaskBelongsToAccount } from "../../dailyTasks";
 import { canManageWorkspace, workspaceIdForProject } from "../../workspaceAccess";
-import { calculateRemaining, completedFocusSessions } from "../../domain";
-import type { ActiveTimer, AppState, SessionMode, Task } from "../../types";
+import { calculateRemaining } from "../../domain";
+import type { ActiveTimer, AppState, Task } from "../../types";
 
 export type FocusTaskGroup = {
   projectId: string;
@@ -15,11 +15,6 @@ export const focusProgressPercent = (active?: ActiveTimer) =>
 export const displayRemainingForTimer = (active: ActiveTimer, now = new Date()) => {
   return calculateRemaining(active, now);
 };
-
-export const upcomingBreakMode = (state: AppState): SessionMode =>
-  completedFocusSessions(state).length > 0 && completedFocusSessions(state).length % state.settings.longBreakEvery === 0
-    ? "long_break"
-    : "short_break";
 
 const isVisibleFocusTask = (task: Task) =>
   task.status === "committed" || task.status === "in_progress" || task.status === "pending_review" || task.status === "completed";

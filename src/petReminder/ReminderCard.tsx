@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { AlarmClock, ArrowRight, ExternalLink, X } from "lucide-react";
+import { modeLabel } from "../appTaskMetadata";
 import { PetPortrait } from "../focusPet/PetPortrait";
-import { breakName, type ReminderCardData } from "./model";
+import type { ReminderCardData } from "./model";
 import "./reminder.css";
 
 export type ReminderAction = "start" | "dismiss" | "open";
@@ -16,9 +17,9 @@ export function ReminderCard({ data, desktop = false, onAction }: {
     return () => element?.close();
   }, []);
   const celebration = data.mode === "focus";
-  const title = celebration ? "专注完成" : breakName(data.mode) + "结束";
+  const title = celebration ? "专注完成" : modeLabel[data.mode] + "结束";
   const dance = celebration ? "celebrate" : "wake";
-  const next = data.nextMode === "focus" ? "开始下一个番茄" : "立即开始" + breakName(data.nextMode);
+  const next = data.nextMode === "focus" ? "开始下一个番茄" : "立即开始" + modeLabel[data.nextMode];
   return <dialog ref={dialog} className={'reminder-dialog' + (desktop ? " standalone" : "")}
     aria-labelledby="timer-reminder-title"
     onKeyDown={event => { if (event.key === "Enter" || event.key === " ") event.stopPropagation(); }}

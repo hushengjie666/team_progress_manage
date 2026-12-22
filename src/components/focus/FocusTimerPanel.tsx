@@ -11,7 +11,6 @@ export function FocusTimerPanel(props: {
   committedTasks: Task[];
   focusMinutes: number;
   progress: number;
-  upcomingBreakMode: SessionMode;
   beginTimer: (mode: SessionMode, taskId?: string) => Promise<void>;
   toggleTimer: () => void;
   resetTimer: () => void;
@@ -90,11 +89,11 @@ export function FocusTimerPanel(props: {
       <div className="mode-switcher">
         <button onClick={() => void props.beginTimer("short_break")}>
           <CirclePause size={16} />
-          短休息
+          {modeLabel.short_break}
         </button>
-        <button onClick={() => void props.beginTimer(props.upcomingBreakMode)}>
+        <button onClick={() => void props.beginTimer("long_break")}>
           <Leaf size={16} />
-          阶段休息
+          {modeLabel.long_break}
         </button>
         {active?.mode === "focus" && (
           <>

@@ -233,6 +233,26 @@ test("keeps the focus timer geometry stable while the countdown changes", async 
   });
 });
 
+test("starts the selected break at its configured duration before the first focus session", async ({ page }) => {
+  const state = authenticatedState();
+  state.focusSessions = [];
+  state.settings.shortBreakMinutes = 7;
+  state.settings.longBreakMinutes = 23;
+  state.settings.longBreakEvery = 4;
+  await page.clock.setFixedTime(new Date());
+  await openApp(page, state);
+  await page.getByLabel("页面导航").getByRole("button", { name: "开始工作" }).click();
+
+  const modes = page.locator(".mode-switcher");
+  const face = page.locator(".timer-face");
+  await modes.getByRole("button", { name: "长休息" }).click();
+  await expect(face.locator(".timer-countdown")).toHaveText("23:00");
+  await expect(face).toContainText("长休息");
+  await modes.getByRole("button", { name: "短休息" }).click();
+  await expect(face.locator(".timer-countdown")).toHaveText("07:00");
+  await expect(face).toContainText("短休息");
+});
+
 test("keeps a configured short break running after the team data refresh interval", async ({ page }, testInfo) => {
   const state = authenticatedState();
   state.settings.shortBreakMinutes = 7;
